@@ -33,6 +33,46 @@ export interface Villa {
     facilities: string[]
     images: string[]
     prices: VillaPrice[]
+    averageRating?: number
+    totalReviews?: number
+}
+
+export interface VillaRating {
+    id: string
+    villaId: string
+    rating: number
+    name: string | null
+    review: string | null
+    createdAt: string
+    updatedAt: string
+}
+
+export interface VillaRatingSummary {
+    averageRating: number
+    totalReviews: number
+    distribution: Record<"1" | "2" | "3" | "4" | "5", number>
+    ratings: VillaRating[]
+}
+
+export interface VillaRatingPayload {
+    rating: number
+    name?: string
+    review?: string
+    guestKey?: string
+}
+
+export interface CreateVillaRatingResult {
+    rating: VillaRating
+    averageRating: number
+    totalReviews: number
+    distribution: Record<"1" | "2" | "3" | "4" | "5", number>
+}
+
+export interface DeleteVillaRatingResult {
+    deletedId: string
+    averageRating: number
+    totalReviews: number
+    distribution: Record<"1" | "2" | "3" | "4" | "5", number>
 }
 
 export interface BlockedDate {
@@ -232,6 +272,29 @@ export const updateDashboardSpecialPrice = async (villaId: string, id: string, p
 
 export const deleteDashboardSpecialPrice = async (villaId: string, id: string) => {
     await api.delete(`v1/villas/${villaId}/special-prices/${id}`)
+}
+
+export const getVillaRatings = async (villaId: string) => {
+    const response = await api.get(`v1/villas/${villaId}/ratings`).json<ApiResponse<VillaRatingSummary>>()
+    return response.data
+}
+
+export const createVillaRating = async (villaId: string, payload: VillaRatingPayload) => {
+    const response = await api.post(`v1/villas/${villaId}/ratings`, {
+        json: payload,
+        headers: payload.guestKey ? { "x-guest-key": payload.guestKey } : undefined
+    }).json<ApiResponse<CreateVillaRatingResult>>()
+    return response.data
+}
+
+export const getDashboardVillaRatings = async (villaId: string) => {
+    const response = await api.get(`v1/admin/villas/${villaId}/ratings`).json<ApiResponse<VillaRatingSummary>>()
+    return response.data
+}
+
+export const deleteDashboardVillaRating = async (villaId: string, id: string) => {
+    const response = await api.delete(`v1/admin/villas/${villaId}/ratings/${id}`).json<ApiResponse<DeleteVillaRatingResult>>()
+    return response.data
 }
 
 export const getDashboardReservationStats = async () => {

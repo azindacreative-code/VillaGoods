@@ -64,6 +64,7 @@ model Villa {
   reservations  Reservation[]
   blockedDates  VillaBlockedDates[]
   specialPrices VillaSpesialPrice[]
+  rattings      VillaRatting[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -125,7 +126,20 @@ model VillaRiview {
 }
 
 model VillaRatting {
-  id String @id @default(cuid())
+  id       String  @id @default(cuid())
+  villaId  String
+  rating   Int
+  name     String?
+  review   String?
+  guestKey String?
+
+  villa Villa @relation(fields: [villaId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([villaId, createdAt])
+  @@index([villaId, guestKey])
 }
 
 model VillaSpesialPrice {

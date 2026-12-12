@@ -67,11 +67,21 @@ const trustedClient = [
   new URL('../../assets/images/user3.jpg', import.meta.url).href,
 ]
 
-const stats = [
+const overallVillaRating = computed(() => {
+  if (!villas.value.length) return 5
+
+  const ratingTotal = villas.value.reduce(
+    (sum, villa) => sum + (villa.averageRating ?? 5),
+    0,
+  )
+  return Number((ratingTotal / villas.value.length).toFixed(1))
+})
+
+const stats = computed(() => [
   { value: 11, suffix: '+', label: 'Properti' },
-  { value: 40, suffix: '+', label: 'Tamu' },
-  { value: 4.9, suffix: '', label: 'Rating', decimal: true },
-]
+  { value: 5000, suffix: '+', label: 'Tamu' },
+  { value: overallVillaRating.value, suffix: '', label: 'Rating', decimal: true },
+])
 
 
 
@@ -96,7 +106,10 @@ function startCountAnimation() {
   if (animatedStats.value) return
   animatedStats.value = true
   statsSection.value?.querySelectorAll<HTMLElement>('[data-count]').forEach((element) => {
-    const target = Number(element.dataset.count)
+    const statLabel = element.dataset.statLabel
+    const target = statLabel === 'Rating'
+      ? overallVillaRating.value
+      : Number(element.dataset.count)
     const decimals = element.dataset.decimals === 'true' ? 1 : 0
     const current = { value: 0 }
     animate(current, {
@@ -207,7 +220,7 @@ onUnmounted(() => statsObserver?.disconnect())
         <p class="mt-3 max-w-md text-sm leading-6 text-stone-500">Kami mengkhususkan diri dalam menyediakan penyewaan villa yang luar biasa, memberikan tingkat kenyamanan, kemewahan, dan kemudahan yang tak tertandingi untuk liburan impian Anda.</p>
         <div class="mt-7 grid max-w-sm grid-cols-3 gap-3">
           <div v-for="stat in stats" :key="`about-${stat.label}`">
-            <p class="font-serif text-3xl font-semibold text-[#a02f27]"><span :data-count="stat.value" :data-decimals="stat.decimal ? 'true' : 'false'">{{ stat.decimal ? '0.0' : '0' }}</span>{{ stat.suffix }}</p>
+            <p class="font-serif text-3xl font-semibold text-[#a02f27]"><span :data-count="stat.value" :data-stat-label="stat.label" :data-decimals="stat.decimal ? 'true' : 'false'">{{ stat.decimal ? '0.0' : '0' }}</span>{{ stat.suffix }}</p>
             <p class="mt-1 text-xs text-[#bd725e]">{{ stat.label }}</p>
           </div>
         </div>
@@ -217,8 +230,8 @@ onUnmounted(() => statsObserver?.disconnect())
       </div>
       <div class="relative min-h-[330px] overflow-hidden rounded-2xl bg-stone-100 sm:min-h-[430px]" v-animateonscroll="{ enterClass: 'home-reveal' }">
         <img src="https://res.cloudinary.com/ca5nmjgf/image/upload/v1794645822/image5_sherly.png" alt="Kolam renang di villa tropis" loading="lazy" class="absolute inset-0 h-full w-full object-cover" />
-        <a href="https://wa.me/6281200000000" target="_blank" rel="noreferrer" class="absolute right-4 top-4 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-stone-800 shadow-md transition hover:bg-[#a02f27] hover:text-white">Contact Us</a>
-        <div class="absolute bottom-5 left-5 max-w-[230px] rounded-xl bg-white/95 p-4 shadow-lg backdrop-blur">
+        <a href="https://wa.me/6285717142593" target="_blank" rel="noreferrer" class="absolute right-4 top-4 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-stone-800 shadow-md transition hover:bg-[#a02f27] hover:text-white">Contact Us</a>
+        <div class="absolute bottom-5 left-5 max-w-57.5 rounded-xl bg-white/95 p-4 shadow-lg backdrop-blur">
           <div class="flex gap-0.5 text-amber-400"><Star v-for="n in 5" :key="n" :size="13" fill="currentColor" /></div>
           <p class="mt-2 text-xs leading-5 text-stone-600">“Villanya sangat terawat, dan pelayanannya membuat pengalaman menginap kami jadi semakin nyaman!”</p>
           <p class="mt-2 text-[10px] font-semibold text-stone-800">— Tamu Villa Goods</p>
@@ -236,7 +249,7 @@ onUnmounted(() => statsObserver?.disconnect())
       </div>
       <div class="grid gap-5 sm:grid-cols-2">
         <RouterLink
-          v-for="(villa, index) in villas.slice(0, 4)"
+          v-for="(villa, index) in villas.slice(6, 10)"
           :key="index"
           :to="`/villa/${villa.id}`"
           class="group overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
@@ -244,13 +257,13 @@ onUnmounted(() => statsObserver?.disconnect())
         >
           <div class="relative h-56 overflow-hidden bg-stone-100 sm:h-64">
             <img :src="villa.images[0]" :alt="villa.name" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-            <span class="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-stone-800"><Star :size="13" fill="currentColor" class="text-amber-400" />5.0</span>
+            <span class="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-stone-800"><Star :size="13" fill="currentColor" class="text-amber-400" />{{ Number(villa.averageRating ?? 5).toFixed(1) }}</span>
           </div>
           <div class="p-4 sm:p-5">
             <div class="flex items-start justify-between gap-2">
               <div>
                 <h3 class="font-serif text-xl font-semibold text-stone-900">{{ villa.name }}</h3>
-                <p class="mt-1 flex items-center gap-1 text-xs text-stone-500"><MapPin :size="13" />Bogor, West Java</p>
+                <p class="mt-1 flex items-center gap-1 text-xs text-stone-500"><MapPin :size="13" />{{ villa.location !== null ? villa.location : "Bogor, West Java" }}</p>
               </div>
               <ArrowRight :size="18" class="mt-1 shrink-0 text-[#a02f27] transition group-hover:translate-x-1" />
             </div>

@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express"
 import { getAdminSessionById } from "../AdminLogin/Repository/admin-login.repository.js"
+import { isAllowedOrigin } from "../../config/cors.config.js"
 import { verifyAccsesToken } from "../utils/jwt.js"
 
 declare global {
@@ -17,11 +18,6 @@ type AdminRole = "SUPER_ADMIN" | "ADMIN" | "STAFF"
 
 const unsafeMethods = new Set(["POST", "PUT", "PATCH", "DELETE"])
 
-
-const getTrustedOrigins = () => {
-    return [process.env.DEV_URL ?? "http://localhost:3031", process.env.PROD_URL]
-        .filter((origin): origin is string => Boolean(origin))
-}
 
 export const requireAdminSession = async (req: Request, res: Response, next: NextFunction) => {
     const token = req.cookies?.accsessToken
@@ -70,7 +66,7 @@ export const requireTrustedOrigin = (req: Request, res: Response, next: NextFunc
 
     const origin = req.get("origin")
 
-    if (!origin || !getTrustedOrigins().includes(origin)) {
+    if (!isAllowedOrigin(origin)) {
         res.status(403).json({ message: "Origin request tidak diizinkan." })
         return
     }

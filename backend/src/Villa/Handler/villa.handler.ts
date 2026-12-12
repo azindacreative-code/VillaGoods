@@ -13,7 +13,8 @@ export const GetVillasHandler = async (_req: Request, res: Response) => {
             success: true,
             data: villas
         })
-    } catch {
+    } catch (error) {
+        console.error("Gagal memuat daftar villa:", error)
         res.status(500).json({
             success: false,
             message: "Terjadi kesalahan pada server."

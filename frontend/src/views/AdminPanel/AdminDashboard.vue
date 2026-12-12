@@ -11,6 +11,8 @@ import {
     deleteDashboardBlockedDate,
     deleteDashboardSpecialPrice,
     deleteDashboardVilla,
+    deleteDashboardVillaRating,
+    getDashboardVillaRatings,
     formatVillaPrices,
     getDashboardApiErrorMessage,
     getDashboardBlockedDate,
@@ -38,10 +40,12 @@ import {
     type ReservationStatus,
     type SpecialPrice,
     type Villa,
-    type VillaPayload
+    type VillaPayload,
+    type VillaRating,
+    type VillaRatingSummary
 } from "../../service/AdminService/AdminDashboard"
 
-type DashboardTab = "reservations" | "villas" | "blocked" | "special"
+type DashboardTab = "reservations" | "villas" | "blocked" | "special" | "ratings"
 type CalendarDay = {
     date: string
     day: number
@@ -229,6 +233,42 @@ const removeVilla = async (villa: Villa) => {
     }
 }
 
+const villaRatings = ref<VillaRatingSummary | null>(null)
+const ratingsLoading = ref(false)
+const deletingRatingId = ref("")
+const loadVillaRatings = async () => {
+    if (!selectedVillaId.value) {
+        villaRatings.value = null
+        return
+    }
+    ratingsLoading.value = true
+    try {
+        villaRatings.value = await getDashboardVillaRatings(selectedVillaId.value)
+    } catch (error) {
+        await setError(error)
+    } finally {
+        ratingsLoading.value = false
+    }
+}
+const removeVillaRating = async (rating: VillaRating) => {
+    const villa = villas.value.find((item) => item.id === rating.villaId)
+    if (!window.confirm(`Hapus ulasan dari ${rating.name || "Tamu Villa"} untuk ${villa?.name ?? "villa ini"}?`)) return
+    deletingRatingId.value = rating.id
+    clearFeedback()
+    try {
+        villaRatings.value = {
+            ...villaRatings.value!,
+            ...await deleteDashboardVillaRating(rating.villaId, rating.id),
+            ratings: villaRatings.value!.ratings.filter((item) => item.id !== rating.id)
+        }
+        setSuccess("Rating villa berhasil dihapus.")
+    } catch (error) {
+        await setError(error)
+    } finally {
+        deletingRatingId.value = ""
+    }
+}
+
 const blockedDates = ref<BlockedDate[]>([])
 const blockedLoading = ref(false)
 const loadBlockedDates = async () => {
@@ -247,6 +287,7 @@ const loadBlockedDates = async () => {
 }
 watch(selectedVillaId, () => {
     void loadBlockedDates()
+    void loadVillaRatings()
 })
 
 const calendarMonth = ref(new Date().getMonth())
@@ -775,7 +816,7 @@ const submitReservation = async () => {
 
 const refreshDashboard = async () => {
     clearFeedback()
-    await Promise.all([loadVillas(), loadStats(), loadReservations()])
+    await Promise.all([loadVillas(), loadStats(), loadReservations(), loadVillaRatings()])
 }
 
 onMounted(async () => {
@@ -786,6 +827,7 @@ onMounted(async () => {
         sessionCheckInterval = setInterval(verifySession, 60_000)
     }
     await Promise.all([loadVillas(), loadStats(), loadReservations()])
+    await loadVillaRatings()
 })
 onBeforeUnmount(() => {
     if (sessionCheckInterval) clearInterval(sessionCheckInterval)
@@ -823,7 +865,8 @@ onBeforeUnmount(() => {
                             { id: 'reservations', label: 'Reservasi' },
                             { id: 'villas', label: 'Villa' },
                             { id: 'blocked', label: 'Villa Blocked Dates' },
-                            { id: 'special', label: 'Special Price' }
+                            { id: 'special', label: 'Special Price' },
+                            { id: 'ratings', label: 'Rating Villa' }
                         ]"
                         :key="tab.id"
                         type="button"
@@ -1209,6 +1252,64 @@ onBeforeUnmount(() => {
                             </section>
                         </div>
                     </div>
+                </section>
+
+                <section v-else-if="activeTab === 'ratings'" class="space-y-6 p-5 sm:p-8">
+                    <div class="flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                            <h2 class="text-xl font-bold">Rating & Ulasan Villa</h2>
+                            <p class="text-sm text-slate-500">Lihat ulasan per villa dan hapus ulasan yang tidak sesuai.</p>
+                        </div>
+                        <label class="w-full max-w-sm text-sm font-semibold">Pilih villa
+                            <select v-model="selectedVillaId" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5" :disabled="villasLoading || !villas.length">
+                                <option value="" disabled>{{ villas.length ? "Pilih villa" : "Belum ada villa" }}</option>
+                                <option v-for="villa in villas" :key="villa.id" :value="villa.id">{{ villa.name }}</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div v-if="!selectedVillaId" class="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">Tambahkan villa terlebih dahulu untuk mengelola rating.</div>
+                    <template v-else>
+                        <div class="grid gap-3 sm:grid-cols-3">
+                            <article class="rounded-xl border border-slate-200 p-4"><p class="text-sm text-slate-500">Rata-rata rating</p><p class="mt-1 text-2xl font-bold">{{ villaRatings?.averageRating.toFixed(1) ?? '5.0' }} <span class="text-amber-500">★</span></p></article>
+                            <article class="rounded-xl border border-slate-200 p-4"><p class="text-sm text-slate-500">Jumlah ulasan</p><p class="mt-1 text-2xl font-bold">{{ villaRatings?.totalReviews ?? 0 }}</p></article>
+                            <article class="rounded-xl border border-slate-200 p-4 sm:col-span-3 lg:col-span-1">
+                                <div class="mb-4 flex items-center justify-between gap-3">
+                                    <div>
+                                        <p class="text-sm font-semibold text-slate-800">Distribusi bintang</p>
+                                        <p class="mt-0.5 text-xs text-slate-500">Jumlah ulasan berdasarkan rating</p>
+                                    </div>
+                                    <span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">{{ villaRatings?.totalReviews ?? 0 }} total</span>
+                                </div>
+                                <div class="space-y-2.5">
+                                    <div v-for="star in [5, 4, 3, 2, 1]" :key="star" class="grid grid-cols-[2.25rem_minmax(0,1fr)_2rem] items-center gap-2.5">
+                                        <span class="flex items-center gap-1 text-xs font-medium text-slate-600"><span>{{ star }}</span><span class="text-amber-400">★</span></span>
+                                        <div class="h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" :aria-label="`${star} bintang`" :aria-valuenow="villaRatings?.distribution[String(star) as '1' | '2' | '3' | '4' | '5'] ?? 0" :aria-valuemin="0" :aria-valuemax="villaRatings?.totalReviews ?? 0">
+                                            <div class="h-full rounded-full bg-amber-400 transition-all duration-300" :style="{ width: `${(villaRatings?.totalReviews ?? 0) ? ((villaRatings?.distribution[String(star) as '1' | '2' | '3' | '4' | '5'] ?? 0) / (villaRatings?.totalReviews ?? 1)) * 100 : 0}%` }" />
+                                        </div>
+                                        <span class="text-right text-xs tabular-nums text-slate-500">{{ villaRatings?.distribution[String(star) as '1' | '2' | '3' | '4' | '5'] ?? 0 }}</span>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                        <div class="flex items-center justify-between gap-3">
+                            <h3 class="font-bold">Daftar ulasan</h3>
+                            <button type="button" class="text-sm font-semibold text-[#953029] hover:underline" :disabled="ratingsLoading" @click="loadVillaRatings">Muat ulang</button>
+                        </div>
+                        <p v-if="ratingsLoading" class="py-8 text-center text-sm text-slate-500">Memuat rating…</p>
+                        <p v-else-if="!villaRatings?.ratings.length" class="rounded-lg bg-slate-50 p-5 text-sm text-slate-500">Belum ada rating untuk villa ini.</p>
+                        <div v-else class="max-h-[38rem] space-y-3 overflow-y-auto pr-1">
+                            <article v-for="rating in villaRatings.ratings" :key="rating.id" class="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-slate-200 p-4">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-2"><h4 class="font-semibold">{{ rating.name || 'Tamu Villa' }}</h4><span class="rounded-full bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-800">★ {{ rating.rating }}/5</span></div>
+                                    <p class="mt-1 text-xs text-slate-400">{{ new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(rating.createdAt)) }}</p>
+                                    <p v-if="rating.review" class="mt-3 whitespace-pre-line break-words text-sm leading-6 text-slate-600">{{ rating.review }}</p>
+                                    <p v-else class="mt-3 text-sm italic text-slate-400">Tanpa komentar.</p>
+                                    <p class="mt-2 break-all text-[11px] text-slate-300">{{ rating.id }}</p>
+                                </div>
+                                <button type="button" class="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50" :disabled="deletingRatingId === rating.id" @click="removeVillaRating(rating)">{{ deletingRatingId === rating.id ? 'Menghapus…' : 'Hapus' }}</button>
+                            </article>
+                        </div>
+                    </template>
                 </section>
 
                 <section v-else class="space-y-7 p-5 sm:p-8">

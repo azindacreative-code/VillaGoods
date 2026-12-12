@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { computeRatingSummary } from "../../rattingVilla/Service/ratting-villa.service.js"
 import { CreateVilla, DeleteVilla, getVilla, getVillaById, UpdateVilla } from "../Repository/villa.repository.js"
 
 const villaPriceSchema = z.object({
@@ -93,8 +94,19 @@ const ensureVillaExists = async (id: string) => {
     }
 }
 
+const attachRatingSummary = <T extends { rattings?: Array<{ rating: number }> }>(villa: T) => {
+    const { rattings = [], ...rest } = villa
+    const { averageRating, totalReviews } = computeRatingSummary(rattings)
+    return {
+        ...rest,
+        averageRating,
+        totalReviews
+    }
+}
+
 export const GetVillasService = async () => {
-    return await getVilla()
+    const villas = await getVilla()
+    return villas.map(attachRatingSummary)
 }
 
 export const GetVillaByIdService = async (id: unknown) => {
@@ -105,7 +117,7 @@ export const GetVillaByIdService = async (id: unknown) => {
         throw new Error("Villa tidak ditemukan.")
     }
 
-    return villa
+    return attachRatingSummary(villa)
 }
 
 export const CreateVillaService = async (body: unknown) => {

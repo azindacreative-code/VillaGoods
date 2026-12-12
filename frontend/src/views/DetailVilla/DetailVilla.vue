@@ -21,9 +21,12 @@ import {
   getDashboardBlockedDates,
   getDashboardSpecialPrices,
   getDashboardVilla,
+  getVillaRatings,
+  createVillaRating,
   type BlockedDate,
   type SpecialPrice,
   type Villa,
+  type VillaRatingSummary,
 } from "../../service/AdminService/AdminDashboard";
 import {
   buildPriceBreakdown,
@@ -41,6 +44,14 @@ import { resolveFacility } from "../../service/facilities";
 const route = useRoute();
 const router = useRouter();
 const villa = ref<Villa | null>(null);
+const ratingSummary = ref<VillaRatingSummary | null>(null);
+const ratingValue = ref(5);
+const reviewName = ref("");
+const reviewText = ref("");
+const ratingSubmitting = ref(false);
+const ratingError = ref("");
+const ratingSuccess = ref("");
+const ratingLoadError = ref("");
 const blockedDates = ref<BlockedDate[]>([]);
 const specialPrices = ref<SpecialPrice[]>([]);
 const isLoading = ref(true);
@@ -285,6 +296,69 @@ const upcomingSpecialPrices = computed(() =>
     .slice(0, 6),
 );
 
+const displayedRating = computed(() =>
+  ratingSummary.value?.averageRating ?? villa.value?.averageRating ?? 5,
+);
+const displayedReviewCount = computed(() =>
+  ratingSummary.value?.totalReviews ?? villa.value?.totalReviews ?? 0,
+);
+
+const guestKeyStorageKey = "villagoods.rating.guest-key";
+function getGuestRatingKey() {
+  try {
+    const existing = window.localStorage.getItem(guestKeyStorageKey);
+    if (existing) return existing;
+    const generated = window.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    window.localStorage.setItem(guestKeyStorageKey, generated);
+    return generated;
+  } catch {
+    return undefined;
+  }
+}
+
+async function submitVillaRating() {
+  if (!villa.value || ratingSubmitting.value) return;
+  ratingError.value = "";
+  ratingSuccess.value = "";
+  ratingSubmitting.value = true;
+  try {
+    const result = await createVillaRating(villa.value.id, {
+      rating: ratingValue.value,
+      ...(reviewName.value.trim() ? { name: reviewName.value.trim() } : {}),
+      ...(reviewText.value.trim() ? { review: reviewText.value.trim() } : {}),
+      ...(getGuestRatingKey() ? { guestKey: getGuestRatingKey() } : {}),
+    });
+    const oldReviews = ratingSummary.value?.ratings ?? [];
+    ratingSummary.value = {
+      averageRating: result.averageRating,
+      totalReviews: result.totalReviews,
+      distribution: result.distribution,
+      ratings: [result.rating, ...oldReviews],
+    };
+    ratingSuccess.value = "Terima kasih! Rating Anda berhasil dikirim.";
+    reviewName.value = "";
+    reviewText.value = "";
+  } catch (error) {
+    const message = await getRatingErrorMessage(error);
+    ratingError.value = message;
+  } finally {
+    ratingSubmitting.value = false;
+  }
+}
+
+async function getRatingErrorMessage(error: unknown) {
+  if (error instanceof Error && "response" in error) {
+    const response = (error as { response?: Response }).response;
+    const body = await response?.clone().json().catch(() => null) as { message?: unknown } | null;
+    if (typeof body?.message === "string") return body.message;
+  }
+  return "Rating belum dapat dikirim. Silakan coba kembali.";
+}
+
+function formatReviewDate(value: string) {
+  return new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(new Date(value));
+}
+
 function bookVilla() {
   if (
     !villa.value ||
@@ -431,6 +505,10 @@ watch(
     villa.value = null;
     blockedDates.value = [];
     specialPrices.value = [];
+    ratingSummary.value = null;
+    ratingLoadError.value = "";
+    ratingError.value = "";
+    ratingSuccess.value = "";
     selectedStart.value = "";
     selectedEnd.value = "";
     dateError.value = "";
@@ -445,15 +523,21 @@ watch(
     }
 
     try {
-      const [villaData, blockedData, specialPriceData] = await Promise.all([
+      const [villaData, blockedData, specialPriceData, ratingsData] = await Promise.all([
         getDashboardVilla(id),
         getDashboardBlockedDates(id),
         getDashboardSpecialPrices(id),
+        getVillaRatings(id).catch((error) => {
+          console.error("Gagal memuat rating villa.", error);
+          ratingLoadError.value = "Ulasan belum dapat dimuat. Silakan coba lagi.";
+          return null;
+        }),
       ]);
       if (currentSequence !== loadSequence) return;
       villa.value = villaData;
       blockedDates.value = blockedData;
       specialPrices.value = specialPriceData;
+      ratingSummary.value = ratingsData;
       guests.value = 1;
       isLoading.value = false;
       await nextTick();
@@ -647,9 +731,9 @@ watch(
                 </div>
                 <div
                   class="flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1.5 text-sm font-semibold text-amber-700"
-                  aria-label="Rating 5.0 dari 5"
+                  :aria-label="`Rating ${displayedRating.toFixed(1)} dari 5, ${displayedReviewCount} ulasan`"
                 >
-                  <span aria-hidden="true">★</span> 5.0
+                  <span aria-hidden="true">★</span> {{ displayedRating.toFixed(1) }} <span class="text-xs font-normal">({{ displayedReviewCount }})</span>
                 </div>
               </div>
             </section>
@@ -1057,6 +1141,68 @@ watch(
         </div>
       </template>
     </div>
+
+    <section v-if="villa" id="villa-ratings" class="px-4 pb-14 sm:px-7 lg:px-10">
+      <div class="mx-auto max-w-7xl rounded-2xl border border-stone-200 bg-[#fbf9f7] p-5 sm:p-8">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#bd725e]">Pengalaman tamu</p>
+            <h2 class="mt-2 font-serif text-2xl font-semibold sm:text-3xl">Rating & Ulasan</h2>
+          </div>
+          <div class="flex items-center gap-3 rounded-xl bg-white px-4 py-3 shadow-sm">
+            <span class="text-3xl font-semibold text-stone-900">{{ displayedRating.toFixed(1) }}</span>
+            <span>
+              <span class="flex gap-0.5 text-amber-400" aria-label="Lima bintang">
+                <span v-for="star in 5" :key="star" aria-hidden="true">★</span>
+              </span>
+              <span class="mt-1 block text-xs text-stone-500">{{ displayedReviewCount }} ulasan</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,0.8fr)]">
+          <div>
+            <p v-if="ratingLoadError" class="mb-3 text-sm text-amber-800" role="status">{{ ratingLoadError }}</p>
+            <p v-if="!ratingSummary?.ratings.length" class="rounded-xl bg-white p-5 text-sm text-stone-500">Belum ada ulasan tamu. Jadilah yang pertama berbagi pengalaman.</p>
+            <div v-else class="max-h-[480px] space-y-3 overflow-y-auto pr-1">
+              <article v-for="review in ratingSummary.ratings" :key="review.id" class="rounded-xl bg-white p-4 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p class="font-semibold text-stone-900">{{ review.name || 'Tamu Villa' }}</p>
+                    <p class="mt-0.5 text-xs text-stone-400">{{ formatReviewDate(review.createdAt) }}</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-sm font-semibold text-amber-700"><span aria-hidden="true">★</span>{{ review.rating }}.0</span>
+                </div>
+                <p v-if="review.review" class="mt-3 whitespace-pre-line text-sm leading-6 text-stone-600">{{ review.review }}</p>
+              </article>
+            </div>
+          </div>
+
+          <form class="h-fit rounded-xl bg-white p-5 shadow-sm" @submit.prevent="submitVillaRating">
+            <h3 class="font-serif text-xl font-semibold">Bagikan ulasan Anda</h3>
+            <p class="mt-1 text-xs leading-5 text-stone-500">Tidak perlu login. Satu rating per browser untuk setiap villa.</p>
+            <fieldset class="mt-4">
+              <legend class="text-sm font-medium text-stone-700">Rating bintang</legend>
+              <div class="mt-2 flex gap-1" role="radiogroup" aria-label="Pilih rating bintang">
+                <button v-for="star in 5" :key="star" type="button" class="rounded p-1 text-3xl leading-none transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a02f27]" :class="star <= ratingValue ? 'text-amber-400' : 'text-stone-300'" :aria-label="`${star} bintang`" :aria-pressed="ratingValue === star" @click="ratingValue = star">★</button>
+              </div>
+            </fieldset>
+            <label class="mt-4 block text-sm font-medium text-stone-700">Nama <span class="font-normal text-stone-400">(opsional)</span>
+              <input v-model.trim="reviewName" maxlength="80" autocomplete="name" class="mt-1 w-full rounded-lg border border-stone-200 px-3 py-2.5 text-sm outline-none focus:border-[#a02f27]" placeholder="Nama Anda">
+            </label>
+            <label class="mt-3 block text-sm font-medium text-stone-700">Ulasan <span class="font-normal text-stone-400">(opsional)</span>
+              <textarea v-model.trim="reviewText" maxlength="1000" rows="4" class="mt-1 w-full resize-y rounded-lg border border-stone-200 px-3 py-2.5 text-sm outline-none focus:border-[#a02f27]" placeholder="Ceritakan pengalaman menginap Anda..."></textarea>
+              <span class="mt-1 block text-right text-xs font-normal text-stone-400">{{ reviewText.length }}/1000</span>
+            </label>
+            <p v-if="ratingError" role="alert" class="mt-3 text-sm text-red-700">{{ ratingError }}</p>
+            <p v-if="ratingSuccess" role="status" class="mt-3 text-sm text-emerald-700">{{ ratingSuccess }}</p>
+            <button type="submit" class="mt-4 min-h-11 w-full rounded-lg bg-[#a02f27] px-4 text-sm font-semibold text-white transition hover:bg-[#81251f] disabled:cursor-not-allowed disabled:opacity-50" :disabled="ratingSubmitting">
+              {{ ratingSubmitting ? 'Mengirim…' : 'Kirim rating' }}
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
 
     <section class="px-4 pb-16 sm:px-7 sm:pb-20 lg:px-10">
       <div class="mx-auto max-w-7xl">

@@ -25,7 +25,7 @@ useHead({
 
 import { onMounted, onUnmounted, ref } from 'vue'
 import { animate } from 'animejs'
-import { ArrowDown, ArrowRight, BedDouble, Heart, MapPin, WalletCards } from '@lucide/vue'
+import { ArrowDown, ArrowRight, BedDouble, Heart, MapPin, Star, WalletCards } from '@lucide/vue'
 import { RouterLink } from 'vue-router'
 import { getDashboardVillas, type Villa } from '../../service/AdminService/AdminDashboard'
 import Footer from '../../components/Footer.vue'
@@ -217,6 +217,7 @@ const herroImage = {
                   class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 />
                 <span v-else class="grid h-full place-items-center text-sm text-stone-400">Foto belum tersedia</span>
+                <span class="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-stone-800"><Star :size="13" fill="currentColor" class="text-amber-400" />{{ Number(villa.averageRating ?? 5).toFixed(1) }} <span class="font-normal text-stone-500">({{ villa.totalReviews ?? 0 }})</span></span>
                 <span
                   class="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-black/25 text-white backdrop-blur-sm"
                   aria-hidden="true"

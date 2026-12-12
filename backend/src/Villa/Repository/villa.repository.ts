@@ -1,7 +1,14 @@
 import prisma from "../../../config/PrismaPSQLConnection/PrismaPSQLConnection.js"
 import type { VillaType } from "../../type/main.js"
 
-const villaInclude = { prices: true } as const
+const villaInclude = {
+    prices: true,
+    rattings: {
+        select: {
+            rating: true
+        }
+    }
+} as const
 
 export const getVillaById = async (id: string) => {
     return await prisma.villa.findFirst({
