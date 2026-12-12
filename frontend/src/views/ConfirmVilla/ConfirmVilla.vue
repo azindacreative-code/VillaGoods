@@ -252,7 +252,6 @@ watch(
             <section class="space-y-4 border-t border-stone-100 pt-5">
               <h3 class="font-semibold">Harga dan pembayaran</h3>
               <div class="rounded-xl bg-stone-50 p-4 text-sm">
-<<<<<<< HEAD
                 <p class="font-medium">Rincian harga per malam</p>
                 <p class="mb-3 text-gray-400">Harga khusus otomatis menggantikan harga normal pada tanggal yang berlaku.</p>
                 <div
