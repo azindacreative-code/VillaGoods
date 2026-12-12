@@ -23,7 +23,6 @@ useHead({
 })
 
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { useSnowfall } from 'vue-snowfall'
 import { RouterLink } from 'vue-router'
 import { animate } from 'animejs'
 import { ArrowRight, CalendarDays, Check, ChevronDown, CircleCheck, House, MapPin, Star, Users } from '@lucide/vue'
@@ -33,26 +32,6 @@ import Navbar from '../../components/Navbar.vue'
 import { getDashboardVillas, type Villa } from "../../service/AdminService/AdminDashboard.ts"
 
 const villas = ref<Villa[]>([])
-const showNewYearSnow = ref(false)
-const snowfall = useSnowfall({
-  interval: 350,
-  minSpeed: 12,
-  maxSpeed: 24,
-  minSize: 5,
-  maxSize: 15,
-  color: '#ffffff',
-  zIndex: 60,
-  maxFlakes: 70,
-  chaos: 35,
-})
-
-onMounted(() => {
-  showNewYearSnow.value = new Date().getMonth() === 11
-  if (showNewYearSnow.value) snowfall.startSnowflakes()
-})
-
-onUnmounted(() => snowfall.stopSnowflakes())
-
 const isLoadingVillas = ref(true)
 const villaLoadError = ref('')
 
@@ -159,9 +138,8 @@ onUnmounted(() => statsObserver?.disconnect())
 </script>
 
 <template>
-  <main class="overflow-hidden bg-palette-perola text-[#292521]">
+  <main class="homepage overflow-hidden bg-palette-perola text-[#292521]">
     <Navbar />
-
     <section class="relative flex min-h-[720px] items-center overflow-hidden bg-palette-azul-golfinho sm:min-h-[760px] lg:min-h-[800px]">
       <video
         :src="heroVideo"
@@ -268,16 +246,31 @@ onUnmounted(() => statsObserver?.disconnect())
         </div>
         <RouterLink to="/villa" class="inline-flex items-center gap-2 text-sm font-semibold text-[#a02f27] hover:text-[#81251f]">Lihat semua villa <ArrowRight :size="16" /></RouterLink>
       </div>
-      <div class="grid gap-5 sm:grid-cols-2">
+      <div v-if="isLoadingVillas" class="grid gap-5 sm:grid-cols-2" role="status" aria-label="Memuat villa">
+        <div v-for="item in 4" :key="`villa-skeleton-${item}`" class="overflow-hidden rounded-xl border border-palette-bege-rose bg-palette-perola">
+          <div class="skeleton-shimmer h-56 sm:h-64" />
+          <div class="space-y-3 p-4 sm:p-5">
+            <div class="skeleton-shimmer h-5 w-3/5 rounded" />
+            <div class="skeleton-shimmer h-3 w-2/5 rounded" />
+            <div class="mt-4 border-t border-palette-bege-rose pt-3">
+              <div class="skeleton-shimmer h-3 w-1/3 rounded" />
+              <div class="skeleton-shimmer mt-2 h-4 w-2/5 rounded" />
+            </div>
+          </div>
+        </div>
+        <span class="sr-only">Memuat daftar villa...</span>
+      </div>
+      <p v-else-if="villaLoadError" role="alert" class="rounded-xl border border-palette-bege-rose px-5 py-8 text-center text-sm text-[#788990]">{{ villaLoadError }}</p>
+      <div v-else class="grid gap-5 sm:grid-cols-2">
         <RouterLink
           v-for="(villa, index) in villas.slice(6, 10)"
           :key="index"
           :to="`/villa/${villa.id}`"
-          class="group overflow-hidden rounded-xl border border-palette-bege-rose bg-palette-perola shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+          class="villa-card group relative block overflow-hidden rounded-xl border border-palette-bege-rose bg-palette-perola shadow-[0_2px_8px_rgba(41,37,33,0.06)] transition-[transform,box-shadow,border-color] duration-500 ease-out hover:-translate-y-1 hover:border-[#d8b7ae] hover:shadow-[0_16px_36px_-16px_rgba(41,37,33,0.26)] focus-visible:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a02f27]/50 motion-reduce:transform-none motion-reduce:transition-none"
           v-animateonscroll="{ enterClass: 'home-reveal' }"
         >
           <div class="relative h-56 overflow-hidden bg-palette-bege-rose sm:h-64">
-            <img :src="villa.images[0]" :alt="villa.name" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+            <img :src="villa.images[0]" :alt="villa.name" loading="lazy" class="villa-card-image h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transition-none" />
             <span class="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-palette-perola/95 px-2.5 py-1 text-xs font-semibold text-[#403a33]"><Star :size="13" fill="currentColor" class="text-amber-400" />{{ Number(villa.averageRating ?? 5).toFixed(1) }}</span>
           </div>
           <div class="p-4 sm:p-5">
@@ -286,7 +279,7 @@ onUnmounted(() => statsObserver?.disconnect())
                 <h3 class="font-serif text-xl font-semibold text-[#292521]">{{ villa.name }}</h3>
                 <p class="mt-1 flex items-center gap-1 text-xs text-[#788990]"><MapPin :size="13" />{{ villa.location !== null ? villa.location : "Bogor, West Java" }}</p>
               </div>
-              <ArrowRight :size="18" class="mt-1 shrink-0 text-[#a02f27] transition group-hover:translate-x-1" />
+              <ArrowRight :size="18" class="villa-card-arrow mt-1 shrink-0 text-[#a02f27] transition-transform duration-300 ease-out" />
             </div>
             <div class="mt-4 border-t border-palette-bege-rose pt-3">
               <p class="text-xs text-[#788990]">{{ villa.bedrooms }} Bedrooms · {{ villa.guests }} Guest</p>
@@ -396,6 +389,65 @@ onUnmounted(() => statsObserver?.disconnect())
 </template>
 
 <style>
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: #ece7e2;
+}
+
+.skeleton-shimmer::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 65%), transparent);
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer::after { animation: none; }
+}
+
+.villa-card {
+  transition: box-shadow 500ms cubic-bezier(0.22, 1, 0.36, 1), border-color 500ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.villa-card .villa-card-image {
+  transform: scale(1);
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.villa-card .villa-card-arrow {
+  transform: translateX(0);
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.villa-card:hover .villa-card-arrow,
+.villa-card:focus-visible .villa-card-arrow {
+  transform: translateX(5px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .villa-card:hover {
+    border-color: #d8b7ae !important;
+    box-shadow: 0 16px 36px -16px rgba(41, 37, 33, 0.26) !important;
+  }
+
+  .villa-card:hover .villa-card-image {
+    transform: scale(1.045);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .villa-card, .villa-card .villa-card-image, .villa-card .villa-card-arrow {
+    transition-duration: 0.01ms !important;
+  }
+}
+
 .home-reveal {
   animation: home-fade-up 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }

@@ -231,17 +231,17 @@ const herroImage = "https://res.cloudinary.com/ca5nmjgf/image/upload/v1796441272
             </RouterLink>
           </article>
 
-          <article data-about-reveal class="flex h-full flex-col bg-[#f2e5e0] p-5 sm:p-7">
-            <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a02f27]">
+          <article data-about-reveal class="flex h-full flex-col bg-[#b75a48] p-5 text-white sm:p-7">
+            <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.18em] text-white/90">
               Bagi pemilik properti <House :size="16" />
             </div>
-            <h3 class="mt-5 font-serif text-2xl text-[#292521]">Buka cerita baru untuk vila Anda.</h3>
-            <p class="mt-2 text-xs leading-5 text-[#62594f]">Mari membicarakan potensi properti Anda dan bentuk kerja sama pengelolaan yang sesuai.</p>
-            <div class="mt-5 space-y-3 border-t border-[#a02f27]/15 pt-4 text-[11px] leading-5 text-[#62594f]">
-              <p><span class="mr-3 font-medium text-[#292521]">Kenali properti</span> Ceritakan karakter vila, kondisi, dan harapan Anda sebagai pemilik.</p>
-              <p><span class="mr-3 font-medium text-[#292521]">Ruang kolaborasi</span> Bahas langkah pengelolaan dan pengalaman menginap yang ingin dihadirkan.</p>
+            <h3 class="mt-5 font-serif text-2xl text-white">Buka cerita baru untuk vila Anda.</h3>
+            <p class="mt-2 text-xs leading-5 text-white/85">Mari membicarakan potensi properti Anda dan bentuk kerja sama pengelolaan yang sesuai.</p>
+            <div class="mt-5 space-y-3 border-t border-white/30 pt-4 text-[11px] leading-5 text-white/85">
+              <p><span class="mr-3 font-medium text-white">Kenali properti</span> Ceritakan karakter vila, kondisi, dan harapan Anda sebagai pemilik.</p>
+              <p><span class="mr-3 font-medium text-white">Ruang kolaborasi</span> Bahas langkah pengelolaan dan pengalaman menginap yang ingin dihadirkan.</p>
             </div>
-            <RouterLink to="/contac" class="mt-6 inline-flex min-h-10 items-center gap-2 text-xs font-semibold text-[#a02f27] transition hover:gap-3">
+            <RouterLink to="/contac" class="mt-6 inline-flex min-h-10 items-center gap-2 text-xs font-semibold text-white underline decoration-white/50 underline-offset-4 transition hover:gap-3">
               Hubungi kami <ArrowRight :size="15" />
             </RouterLink>
           </article>

@@ -31,14 +31,14 @@ function openContactWithEmail() {
         </RouterLink>
         <p class="mt-5 max-w-xs text-sm leading-6 text-stone-500">Temukan villa terbaik untuk momen liburan yang lebih hangat, nyaman, dan berkesan.</p>
         <div class="mt-5 flex items-center gap-2">
-          <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram" class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 transition hover:border-[#a02f27] hover:bg-[#a02f27]/5">
-            <img src="https://cdn.jsdelivr.net/npm/simple-icons@v14/icons/instagram.svg" alt="" width="15" height="15" loading="lazy" class="opacity-70" />
+          <a href="https://www.instagram.com/villagoods" target="_blank" rel="noreferrer" aria-label="Instagram" class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 transition hover:border-[#a02f27] hover:bg-[#a02f27]/5">
+            <img src="https://cdn.jsdelivr.net/npm/simple-icons@v14/icons/instagram.svg" alt="" width="15" height="15" loading="lazy" class="opacity-70 dark-social-icon" />
           </a>
           <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook" class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 transition hover:border-[#a02f27] hover:bg-[#a02f27]/5">
-            <img src="https://cdn.jsdelivr.net/npm/simple-icons@v14/icons/facebook.svg" alt="" width="15" height="15" loading="lazy" class="opacity-70" />
+            <img src="https://cdn.jsdelivr.net/npm/simple-icons@v14/icons/facebook.svg" alt="" width="15" height="15" loading="lazy" class="opacity-70 dark-social-icon" />
           </a>
-          <a href="https://www.youtube.com/" target="_blank" rel="noreferrer" aria-label="YouTube" class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 transition hover:border-[#a02f27] hover:bg-[#a02f27]/5">
-            <img src="https://cdn.jsdelivr.net/npm/simple-icons@v14/icons/youtube.svg" alt="" width="15" height="15" loading="lazy" class="opacity-70" />
+          <a href="" target="_blank" rel="noreferrer" aria-label="Tiktok" class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 transition hover:border-[#a02f27] hover:bg-[#a02f27]/5">
+            <img src="https://cdn.jsdelivr.net/npm/simple-icons@v14/icons/tiktok.svg" alt="" width="15" height="15" loading="lazy" class="opacity-70 dark-social-icon" />
           </a>
         </div>
       </div>

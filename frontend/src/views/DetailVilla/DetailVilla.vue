@@ -657,12 +657,41 @@ watch(
     <Navbar solid />
 
     <div class="mx-auto max-w-7xl px-4 pb-14 pt-24 sm:px-7 sm:pt-28 lg:px-10">
-      <div
-        v-if="isLoading"
-        role="status"
-        class="rounded-2xl bg-palette-perola px-6 py-20 text-center text-sm text-[#788990]"
-      >
-        Memuat detail villa...
+      <div v-if="isLoading" role="status" aria-label="Memuat detail villa" class="animate-pulse">
+        <div class="grid auto-rows-[110px] grid-cols-2 gap-2 overflow-hidden rounded-2xl sm:auto-rows-[150px] sm:grid-cols-4 sm:gap-2.5">
+          <div class="skeleton-block col-span-2 row-span-2" />
+          <div v-for="tile in 4" :key="`detail-image-${tile}`" class="skeleton-block" />
+        </div>
+        <div class="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(310px,0.8fr)]">
+          <div class="space-y-6">
+            <section class="rounded-2xl border border-palette-bege-rose p-5 sm:p-7">
+              <div class="skeleton-block h-5 w-16 rounded-full" />
+              <div class="skeleton-block mt-4 h-8 w-2/3 rounded sm:h-10" />
+              <div class="skeleton-block mt-3 h-4 w-1/3 rounded" />
+            </section>
+            <div class="skeleton-block h-20 rounded-2xl" />
+            <section class="rounded-2xl border border-palette-bege-rose p-5 sm:p-6">
+              <div class="skeleton-block h-6 w-40 rounded" />
+              <div class="skeleton-block mt-2 h-4 w-56 rounded" />
+              <div class="mt-5 grid grid-cols-7 gap-2">
+                <div v-for="day in 28" :key="`calendar-day-${day}`" class="skeleton-block aspect-square rounded-md" />
+              </div>
+            </section>
+            <section class="rounded-2xl border border-palette-bege-rose p-5 sm:p-7">
+              <div class="skeleton-block h-6 w-48 rounded" />
+              <div class="mt-5 flex flex-wrap gap-3">
+                <div v-for="facility in 6" :key="`facility-${facility}`" class="skeleton-block h-5 w-24 rounded" />
+              </div>
+            </section>
+          </div>
+          <aside class="space-y-4 rounded-2xl border border-palette-bege-rose p-5 sm:p-6">
+            <div class="skeleton-block h-4 w-20 rounded" />
+            <div class="skeleton-block h-8 w-40 rounded" />
+            <div class="skeleton-block h-24 rounded-xl" />
+            <div class="skeleton-block h-12 rounded-lg" />
+          </aside>
+        </div>
+        <span class="sr-only">Memuat detail villa...</span>
       </div>
       <div
         v-else-if="loadError"
@@ -675,13 +704,13 @@ watch(
       <template v-else-if="villa">
         <section
           aria-label="Galeri foto villa"
-          class="grid auto-rows-[110px] grid-cols-2 gap-2 overflow-hidden rounded-2xl bg-palette-bege-rose sm:auto-rows-[150px] sm:grid-cols-4 sm:gap-2.5"
+          class="grid auto-rows-[110px] grid-cols-2 gap-2 overflow-hidden rounded-2xl sm:auto-rows-[150px] sm:grid-cols-4 sm:gap-2.5"
         >
           <button
             v-for="(image, index) in focusImages"
             :key="`${image}-${index}`"
             type="button"
-            class="group relative overflow-hidden bg-palette-bege-rose text-left"
+            class="detail-gallery-tile group relative overflow-hidden text-left"
             :class="index === 0 ? 'col-span-2 row-span-2' : ''"
             :aria-label="`Lihat foto ${index + 1} dari ${villa.name}`"
             @click="activeImageIndex = index"
@@ -689,7 +718,7 @@ watch(
             <img
               :src="image"
               :alt="`${villa.name} - foto ${index + 1}`"
-              class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+              class="detail-gallery-image h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
             />
             <span
               v-if="index === 0"
@@ -815,12 +844,12 @@ watch(
                         class="relative flex h-full w-full flex-col items-center justify-center gap-0.5 overflow-hidden rounded-md px-0.5 text-xs transition"
                         :class="[
                           cell.blocked
-                            ? 'cursor-not-allowed bg-palette-bege-rose text-[#788990]'
+                            ? 'cursor-not-allowed border border-[#dedede] bg-[#e5e5e5] text-[#737373]'
                             : cell.past
-                              ? 'cursor-not-allowed text-stone-300'
+                              ? 'cursor-not-allowed bg-transparent text-stone-300'
                               : cell.isSpecial
-                                ? 'bg-palette-bege-rose text-[#403a33] ring-1 ring-amber-300 hover:bg-palette-terracotta/20'
-                                : 'bg-palette-verde-claro/20 text-[#403a33] hover:bg-palette-verde-claro/30',
+                                ? 'border border-[#f2c94c] bg-[#fff4cc] text-[#713f12] hover:bg-[#ffedab]'
+                                : 'border border-transparent bg-emerald-100 text-emerald-950 hover:bg-emerald-200',
                           cell.date === selectedStart ||
                           cell.date === selectedEnd
                             ? '!bg-[#a02f27] !text-white !ring-0'
@@ -851,8 +880,8 @@ watch(
                             cell.date === selectedEnd
                               ? 'text-white/90'
                               : cell.isSpecial
-                                ? 'text-palette-terracotta'
-                                : 'text-palette-verde-claro'
+                                ? 'text-[#8a4b08] font-bold'
+                                : 'text-emerald-800'
                           "
                         >
                           {{ formatCompactPrice(cell.price) }}
@@ -1327,3 +1356,55 @@ watch(
     </div>
   </main>
 </template>
+
+<style>
+.skeleton-block {
+  position: relative;
+  overflow: hidden;
+  background: #ece7e2;
+}
+
+.skeleton-block::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 65%), transparent);
+  animation: detail-skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+@keyframes detail-skeleton-shimmer {
+  to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block::after { animation: none; }
+}
+
+.detail-gallery-tile {
+  transform: translateZ(0);
+}
+
+.detail-gallery-image {
+  backface-visibility: hidden;
+  transform: scale(1);
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .detail-gallery-tile:hover .detail-gallery-image {
+    transform: scale(1.045);
+  }
+}
+
+.detail-gallery-tile:focus-visible {
+  outline: 2px solid #a02f27;
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-gallery-image {
+    transition: none !important;
+  }
+}
+</style>
