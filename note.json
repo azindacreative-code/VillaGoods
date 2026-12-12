@@ -1,0 +1,52 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "cmwg479k70004mcfm0reqvkjy",
+      "name": "VILLA BUBU",
+      "location": null,
+      "coordinate": "",
+      "guests": 20,
+      "beds": null,
+      "bedrooms": 4,
+      "bathrooms": 4,
+      "facilities": [
+        "SmartTV",
+        "Chill Space",
+        "Parkiran Umum",
+        "Private Pool",
+        "Billiard",
+        "Area BBQ"
+      ],
+      "images": [
+        "https://res.cloudinary.com/ca5nmjgf/image/upload/v1794632828/image1_bubu.png",
+        "https://res.cloudinary.com/ca5nmjgf/image/upload/v1794632828/image5_bubu.png",
+        "https://res.cloudinary.com/ca5nmjgf/image/upload/v1794632827/image3_bubu.png",
+        "https://res.cloudinary.com/ca5nmjgf/image/upload/v1794632827/image4_bubu.png",
+        "https://res.cloudinary.com/ca5nmjgf/image/upload/v1794632827/image2_bubu.png"
+      ],
+      "createdAt": "2026-11-14T07:59:21.127Z",
+      "updatedAt": "2026-11-14T07:59:21.127Z",
+      "prices": [
+        {
+          "id": "cmwg479lf0005mcfma8q5yvnp",
+          "villaId": "cmwg479k70004mcfm0reqvkjy",
+          "dayType": "WEEKDAY",
+          "price": 1600000
+        },
+        {
+          "id": "cmwg479lf0006mcfmwnv87cup",
+          "villaId": "cmwg479k70004mcfm0reqvkjy",
+          "dayType": "FRIDAY",
+          "price": 2300000
+        },
+        {
+          "id": "cmwg479lf0007mcfm6nhm0eto",
+          "villaId": "cmwg479k70004mcfm0reqvkjy",
+          "dayType": "SATURDAY",
+          "price": 3300000
+        }
+      ]
+    }
+  ]
+}

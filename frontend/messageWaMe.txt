@@ -1,0 +1,23 @@
+Halo Admin, saya ingin booking villa.
+(jangan ubah data apapun di sini!!)
+
+*DATA BOOKING*
+id: [id reservations]
+Villa: [Nama Villa]
+Check-in: [Tanggal check-in]
+Check-out: [Tanggal check-out]
+Lama menginap: [Jumlah] malam
+Jumlah tamu: [Jumlah] orang
+
+*DATA PEMESAN*
+Nama: [Nama lengkap]
+No. WhatsApp: [Nomor telepon]
+
+*HARGA & PEMBAYARAN*
+Harga per malam: Rp [Harga per malam]
+Estimasi total: Rp [Total harga]
+Metode pembayaran: [Transfer bank / QRIS / E-wallet / Bayar di tempat]
+
+Catatan: [Permintaan khusus, jika ada]
+
+Mohon info ketersediaan dan langkah pembayarannya. Terima kasih 🙏   

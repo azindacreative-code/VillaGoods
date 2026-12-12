@@ -1,0 +1,3 @@
+permissions:
+  '@unhead/vue':
+    skills: false

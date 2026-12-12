@@ -1,0 +1,828 @@
+<script setup lang="ts">
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
+import { useRoute, useRouter } from 'vue-router'
+import {
+  Bath,
+  BedDouble,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  MapPin,
+  UsersRound,
+  X,
+} from '@lucide/vue'
+import Navbar from '../../components/Navbar.vue'
+import Footer from '../../components/Footer.vue'
+import HolidayCta from '../../components/HolidayCta.vue'
+import {
+  getDashboardBlockedDates,
+  getDashboardSpecialPrices,
+  getDashboardVilla,
+  type BlockedDate,
+  type SpecialPrice,
+  type Villa,
+} from '../../service/AdminService/AdminDashboard'
+import {
+  buildPriceBreakdown,
+  buildSpecialPriceMap,
+  dateFromKey,
+  dateKey,
+  formatCompactPrice,
+  formatShortDate,
+  normalPriceForDate,
+  rateForDate,
+  totalFromBreakdown,
+} from '../../service/pricing'
+
+const route = useRoute()
+const router = useRouter()
+const villa = ref<Villa | null>(null)
+const blockedDates = ref<BlockedDate[]>([])
+const specialPrices = ref<SpecialPrice[]>([])
+const isLoading = ref(true)
+const loadError = ref('')
+const selectedStart = ref('')
+const selectedEnd = ref('')
+const guests = ref(1)
+const dateError = ref('')
+const visibleMonth = ref(monthStart(new Date()))
+const activeImageIndex = ref<number | null>(null)
+// Fokus maksimal 10 foto; grid hero tetap menggunakan lima foto pertama.
+const focusImages = computed(() => villa.value?.images.slice(0, 10) ?? [])
+const currentTime = ref(Date.now())
+let clockTimer: ReturnType<typeof setInterval> | undefined
+let loadSequence = 0
+let villaMap: L.Map | undefined
+const villaMapElement = ref<HTMLElement | null>(null)
+
+// ---- Image viewer: desktop (klik + geser) vs mobile/tablet (geser saja) ----
+const DESKTOP_QUERY = '(min-width: 1024px)'
+const SWIPE_LOCK_DISTANCE = 8 // px sebelum arah gerakan dikunci (horizontal/vertikal)
+const SWIPE_THRESHOLD = 60 // px minimum geser untuk pindah foto
+const SLIDE_DURATION = 180 // ms
+
+const isDesktop = ref(false)
+const dragX = ref(0)
+const isDragging = ref(false)
+const isSliding = ref(false)
+let desktopQuery: MediaQueryList | undefined
+let activePointerId: number | null = null
+let startX = 0
+let startY = 0
+let dragAxis: 'x' | 'y' | null = null
+let didDrag = false
+let slideTimer: ReturnType<typeof setTimeout> | undefined
+
+type CalendarCell = {
+  key: string
+  day: number | null
+  date: string
+  blocked: boolean
+  past: boolean
+  price: number
+  isSpecial: boolean
+}
+
+function monthStart(date: Date) {
+  return new Date(date.getFullYear(), date.getMonth(), 1)
+}
+
+function blockedRange(date: BlockedDate) {
+  return {
+    start: date.startDate.slice(0, 10),
+    end: date.endDate.slice(0, 10),
+  }
+}
+
+function isBlockedDate(key: string) {
+  return blockedDates.value.some((date) => {
+    const range = blockedRange(date)
+    return key >= range.start && key < range.end
+  })
+}
+
+function hasBlockedOverlap(start: string, end: string) {
+  return blockedDates.value.some((date) => {
+    const range = blockedRange(date)
+    return range.start < end && range.end > start
+  })
+}
+
+function formatCurrency(value: number) {
+  return `Rp ${value.toLocaleString('id-ID')}`
+}
+
+function formatDate(key: string) {
+  if (!key) return 'Pilih tanggal'
+  return new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(dateFromKey(key))
+}
+
+const todayKey = dateKey(new Date())
+const specialPriceMap = computed(() => buildSpecialPriceMap(specialPrices.value))
+const isOpen = computed(() => {
+  const date = new Date(currentTime.value)
+  const minutes = date.getHours() * 60 + date.getMinutes()
+  return minutes >= 9 * 60 && minutes < 23 * 60
+})
+const canGoToPreviousMonth = computed(() => visibleMonth.value > monthStart(new Date()))
+const calendarMonths = computed(() => {
+  const baseMonth = visibleMonth.value
+
+  return [0, 1].map((offset) => {
+    const month = new Date(baseMonth.getFullYear(), baseMonth.getMonth() + offset, 1)
+    const firstWeekday = (month.getDay() + 6) % 7
+    const dayCount = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
+    const slotCount = Math.ceil((firstWeekday + dayCount) / 7) * 7
+    const cells: CalendarCell[] = Array.from({ length: slotCount }, (_, index) => {
+      const day = index - firstWeekday + 1
+      if (day < 1 || day > dayCount) {
+        return { key: `empty-${offset}-${index}`, day: null, date: '', blocked: false, past: false, price: 0, isSpecial: false }
+      }
+
+      const date = dateKey(new Date(month.getFullYear(), month.getMonth(), day))
+      const rate = rateForDate(villa.value, date, specialPriceMap.value)
+      return {
+        key: date,
+        day,
+        date,
+        blocked: isBlockedDate(date),
+        past: date < todayKey,
+        price: rate.price,
+        isSpecial: rate.source === 'SPECIAL',
+      }
+    })
+
+    return {
+      title: new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(month),
+      cells,
+    }
+  })
+})
+const weekdayLabels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
+const guestOptions = computed(() => Array.from({ length: Math.max(1, villa.value?.guests ?? 1) }, (_, index) => index + 1))
+
+function selectDate(date: string) {
+  if (date < todayKey || isBlockedDate(date)) return
+
+  if (!selectedStart.value || selectedEnd.value || date <= selectedStart.value) {
+    selectedStart.value = date
+    selectedEnd.value = ''
+    dateError.value = ''
+    return
+  }
+
+  if (hasBlockedOverlap(selectedStart.value, date)) {
+    dateError.value = 'Rentang tanggal tersebut melewati tanggal yang tidak tersedia.'
+    return
+  }
+
+  selectedEnd.value = date
+  dateError.value = ''
+}
+
+function shiftCalendar(months: number) {
+  visibleMonth.value = new Date(visibleMonth.value.getFullYear(), visibleMonth.value.getMonth() + months, 1)
+}
+
+function scrollToAvailability() {
+  document.getElementById('availability')?.scrollIntoView({ behavior: 'smooth' })
+}
+
+const priceBreakdown = computed(() =>
+  buildPriceBreakdown(villa.value, selectedStart.value, selectedEnd.value, specialPriceMap.value),
+)
+const nights = computed(() => priceBreakdown.value.reduce((total, row) => total + row.count, 0))
+const totalPrice = computed(() => totalFromBreakdown(priceBreakdown.value))
+const specialTotal = computed(() =>
+  priceBreakdown.value
+    .filter((row) => row.source === 'SPECIAL')
+    .reduce((total, row) => total + row.count * row.price, 0),
+)
+const normalTotal = computed(() => totalPrice.value - specialTotal.value)
+const specialDatesInRange = computed(() =>
+  priceBreakdown.value.filter((row) => row.source === 'SPECIAL').flatMap((row) => row.dates),
+)
+const displayNightlyPrice = computed(() => {
+  // Harga utama di section booking tetap menampilkan harga normal villa.
+  const weekdayPrice = villa.value?.prices.find((price) => price.dayType === 'WEEKDAY')?.price ?? 0
+  return selectedStart.value ? normalPriceForDate(villa.value, selectedStart.value) : weekdayPrice
+})
+const upcomingSpecialPrices = computed(() =>
+  specialPrices.value
+    .filter((specialPrice) => specialPrice.date.slice(0, 10) >= todayKey)
+    .slice(0, 6),
+)
+
+function bookVilla() {
+  if (!villa.value || !selectedStart.value || !selectedEnd.value || !nights.value) return
+
+  void router.push({
+    name: 'confirm-villa',
+    params: { checkIn: selectedStart.value, checkOut: selectedEnd.value },
+    query: { villaId: villa.value.id, guests: String(guests.value) },
+  })
+}
+
+function resetSwipeState() {
+  if (slideTimer) clearTimeout(slideTimer)
+  slideTimer = undefined
+  activePointerId = null
+  dragAxis = null
+  dragX.value = 0
+  isDragging.value = false
+  isSliding.value = false
+}
+
+function closeImageViewer() {
+  activeImageIndex.value = null
+  resetSwipeState()
+}
+
+function showNextImage() {
+  const total = focusImages.value.length
+  if (activeImageIndex.value === null || total < 2) return
+  activeImageIndex.value = (activeImageIndex.value + 1) % total
+}
+
+function showPreviousImage() {
+  const total = focusImages.value.length
+  if (activeImageIndex.value === null || total < 2) return
+  activeImageIndex.value = (activeImageIndex.value - 1 + total) % total
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') closeImageViewer()
+  if (activeImageIndex.value === null || !villa.value?.images.length) return
+
+  if (event.key === 'ArrowRight') {
+    showNextImage()
+  } else if (event.key === 'ArrowLeft') {
+    showPreviousImage()
+  }
+}
+
+// Geser keluar -> ganti foto -> foto baru masuk dari sisi berlawanan.
+// direction: 1 = foto berikutnya (geser ke kiri), -1 = foto sebelumnya (geser ke kanan)
+function commitSwipe(direction: 1 | -1) {
+  const width = window.innerWidth
+  isSliding.value = true
+  dragX.value = -direction * width
+
+  slideTimer = setTimeout(() => {
+    isDragging.value = true // matikan transisi saat reposisi
+    if (direction === 1) showNextImage()
+    else showPreviousImage()
+    dragX.value = direction * width
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        isDragging.value = false
+        dragX.value = 0
+        slideTimer = setTimeout(() => {
+          isSliding.value = false
+        }, SLIDE_DURATION)
+      })
+    })
+  }, SLIDE_DURATION)
+}
+
+function onPointerDown(event: PointerEvent) {
+  if (!event.isPrimary || isSliding.value) return
+  if (event.pointerType === 'mouse' && event.button !== 0) return
+  if ((villa.value?.images.length ?? 0) < 2) return
+  if ((event.target as HTMLElement | null)?.closest('button')) return
+
+  activePointerId = event.pointerId
+  startX = event.clientX
+  startY = event.clientY
+  dragAxis = null
+  didDrag = false
+}
+
+function onPointerMove(event: PointerEvent) {
+  if (activePointerId !== event.pointerId) return
+
+  const dx = event.clientX - startX
+  const dy = event.clientY - startY
+
+  if (!dragAxis) {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_LOCK_DISTANCE) return
+    dragAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
+    if (dragAxis === 'x') {
+      isDragging.value = true
+      didDrag = true
+    }
+  }
+
+  if (dragAxis === 'x') dragX.value = dx
+}
+
+function onPointerEnd(event: PointerEvent) {
+  if (activePointerId !== event.pointerId) return
+
+  const dx = dragX.value
+  const wasHorizontalDrag = dragAxis === 'x'
+  activePointerId = null
+  dragAxis = null
+  isDragging.value = false
+
+  if (!wasHorizontalDrag) return
+
+  if (event.type !== 'pointercancel' && Math.abs(dx) >= SWIPE_THRESHOLD) {
+    commitSwipe(dx < 0 ? 1 : -1)
+  } else {
+    dragX.value = 0
+  }
+}
+
+function onViewerBackdropClick() {
+  // Abaikan "click" yang muncul setelah geser
+  if (didDrag) {
+    didDrag = false
+    return
+  }
+  closeImageViewer()
+}
+
+watch(
+  () => route.params.id,
+  async (id) => {
+    const currentSequence = ++loadSequence
+    isLoading.value = true
+    loadError.value = ''
+    villa.value = null
+    blockedDates.value = []
+    specialPrices.value = []
+    selectedStart.value = ''
+    selectedEnd.value = ''
+    dateError.value = ''
+    activeImageIndex.value = null
+    destroyVillaMap()
+    resetSwipeState()
+
+    if (typeof id !== 'string' || !id) {
+      loadError.value = 'ID villa tidak valid.'
+      isLoading.value = false
+      return
+    }
+
+    try {
+      const [villaData, blockedData, specialPriceData] = await Promise.all([
+        getDashboardVilla(id),
+        getDashboardBlockedDates(id),
+        getDashboardSpecialPrices(id),
+      ])
+      if (currentSequence !== loadSequence) return
+      villa.value = villaData
+      blockedDates.value = blockedData
+      specialPrices.value = specialPriceData
+      guests.value = 1
+      isLoading.value = false
+      await nextTick()
+      await initializeVillaMap()
+    } catch (error) {
+      if (currentSequence !== loadSequence) return
+      console.error('Gagal memuat detail villa.', error)
+      loadError.value = 'Detail villa belum dapat dimuat. Silakan coba beberapa saat lagi.'
+    } finally {
+      if (currentSequence === loadSequence) isLoading.value = false
+    }
+  },
+  { immediate: true },
+)
+
+function syncDesktop(event: MediaQueryList | MediaQueryListEvent) {
+  isDesktop.value = event.matches
+}
+
+onMounted(() => {
+  clockTimer = setInterval(() => {
+    currentTime.value = Date.now()
+  }, 60_000)
+  window.addEventListener('keydown', onKeydown)
+
+  desktopQuery = window.matchMedia(DESKTOP_QUERY)
+  syncDesktop(desktopQuery)
+  desktopQuery.addEventListener('change', syncDesktop)
+
+  void initializeVillaMap()
+})
+
+onUnmounted(() => {
+  if (clockTimer) clearInterval(clockTimer)
+  if (slideTimer) clearTimeout(slideTimer)
+  window.removeEventListener('keydown', onKeydown)
+  desktopQuery?.removeEventListener('change', syncDesktop)
+  destroyVillaMap()
+})
+
+function parseCoordinate(value: string | null | undefined): [number, number] | null {
+  if (!value) return null
+  const parts = value.split(/[,\s]+/).filter(Boolean)
+  if (parts.length < 2) return null
+
+  const latitude = Number(parts[0])
+  const longitude = Number(parts[1])
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null
+  if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) return null
+  return [latitude, longitude]
+}
+
+const locationCoordinates = computed(() => parseCoordinate(villa.value?.coordinate))
+const googleMapsUrl = computed(() => {
+  const coordinates = locationCoordinates.value
+  if (!coordinates) return ''
+  return `https://www.google.com/maps/search/?api=1&query=${coordinates[0]},${coordinates[1]}`
+})
+
+function openGoogleMaps() {
+  if (googleMapsUrl.value) window.open(googleMapsUrl.value, '_blank', 'noopener,noreferrer')
+}
+
+function destroyVillaMap() {
+  if (!villaMap) return
+  villaMap.remove()
+  villaMap = undefined
+}
+
+async function initializeVillaMap() {
+  await nextTick()
+  destroyVillaMap()
+
+  const coordinates = locationCoordinates.value
+  if (!coordinates || !villaMapElement.value) return
+
+  villaMap = L.map(villaMapElement.value, {
+    center: coordinates,
+    zoom: 15,
+    scrollWheelZoom: false,
+    zoomControl: true,
+  })
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors',
+  }).addTo(villaMap)
+
+  L.circleMarker(coordinates, {
+    radius: 9,
+    color: '#ffffff',
+    weight: 3,
+    fillColor: '#e53935',
+    fillOpacity: 1,
+  }).addTo(villaMap)
+}
+
+watch(
+  () => villa.value,
+  (newVilla) => {
+    if (newVilla) {
+      initializeVillaMap()
+    }
+  },
+)
+</script>
+
+<template>
+  <main class="min-h-screen bg-white text-stone-900">
+    <Navbar solid />
+
+    <div class="mx-auto max-w-7xl px-4 pb-14 pt-24 sm:px-7 sm:pt-28 lg:px-10">
+      <div v-if="isLoading" role="status" class="rounded-2xl bg-stone-50 px-6 py-20 text-center text-sm text-stone-500">
+        Memuat detail villa...
+      </div>
+      <div v-else-if="loadError" role="alert" class="rounded-2xl bg-red-50 px-6 py-20 text-center text-sm text-red-700">
+        {{ loadError }}
+      </div>
+
+      <template v-else-if="villa">
+        <section aria-label="Galeri foto villa" class="grid auto-rows-[110px] grid-cols-2 gap-2 overflow-hidden rounded-2xl bg-stone-100 sm:auto-rows-[150px] sm:grid-cols-4 sm:gap-2.5">
+          <button
+            v-for="(image, index) in focusImages"
+            :key="`${image}-${index}`"
+            type="button"
+            class="group relative overflow-hidden bg-stone-100 text-left"
+            :class="index === 0 ? 'col-span-2 row-span-2' : ''"
+            :aria-label="`Lihat foto ${index + 1} dari ${villa.name}`"
+            @click="activeImageIndex = index"
+          >
+            <img :src="image" :alt="`${villa.name} - foto ${index + 1}`" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+            <span v-if="index === 0" class="absolute bottom-3 left-3 rounded-lg bg-white/95 px-3 py-2 text-xs font-medium text-stone-800 shadow">
+              Lihat semua foto
+            </span>
+          </button>
+          <div v-if="!villa.images.length" class="col-span-2 grid place-items-center text-sm text-stone-400 sm:col-span-4">
+            Foto villa belum tersedia.
+          </div>
+        </section>
+
+        <div class="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(310px,0.8fr)]">
+          <div class="min-w-0 space-y-6">
+            <section class="rounded-2xl border border-stone-200 p-5 sm:p-7">
+              <div class="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <span class="inline-flex rounded-full bg-[#a02f27] px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">Villa</span>
+                  <h1 class="mt-3 font-serif text-3xl font-semibold sm:text-4xl">{{ villa.name }}</h1>
+                  <p class="mt-2 flex items-center gap-1.5 text-sm text-stone-500">
+                    <MapPin :size="15" />
+                    Indonesia, West Java, Puncak Bogor
+                  </p>
+                </div>
+                <div class="flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1.5 text-sm font-semibold text-amber-700" aria-label="Rating 5.0 dari 5">
+                  <span aria-hidden="true">★</span> 5.0
+                </div>
+              </div>
+
+              <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-stone-100 pt-4 text-xs text-stone-600 sm:text-sm">
+                <span class="inline-flex items-center gap-2"><UsersRound :size="16" /> {{ villa.guests }} guests</span>
+                <span class="inline-flex items-center gap-2"><BedDouble :size="16" /> {{ villa.bedrooms }} bedrooms</span>
+                <span class="inline-flex items-center gap-2"><Bath :size="16" /> {{ villa.bathrooms }} baths</span>
+                <span class="inline-flex items-center gap-2">
+                  <Clock3 :size="16" />
+                  09:00 – 23:00
+                  <span class="font-semibold" :class="isOpen ? 'text-emerald-700' : 'text-red-700'">{{ isOpen ? 'Open' : 'Closed' }}</span>
+                </span>
+              </div>
+            </section>
+
+            <section id="availability" class="scroll-mt-24 rounded-2xl border border-stone-200 p-4 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 class="font-serif text-xl font-semibold">Ketersediaan</h2>
+                  <p class="mt-1 text-xs text-stone-500">Pilih tanggal check-in, lalu tanggal check-out.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    class="grid h-9 w-9 place-items-center rounded-lg border border-stone-200 text-stone-700 transition hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    aria-label="Bulan sebelumnya"
+                    :disabled="!canGoToPreviousMonth"
+                    @click="shiftCalendar(-1)"
+                  >
+                    <ChevronLeft :size="17" />
+                  </button>
+                  <button
+                    type="button"
+                    class="grid h-9 w-9 place-items-center rounded-lg border border-stone-200 text-stone-700 transition hover:bg-stone-50"
+                    aria-label="Bulan berikutnya"
+                    @click="shiftCalendar(1)"
+                  >
+                    <ChevronRight :size="17" />
+                  </button>
+                </div>
+              </div>
+
+              <div class="mt-5 grid gap-7 md:grid-cols-2 md:gap-5">
+                <div v-for="month in calendarMonths" :key="month.title">
+                  <h3 class="text-center font-serif text-base font-semibold">{{ month.title }}</h3>
+                  <div class="mt-3 grid grid-cols-7 gap-1 text-center">
+                    <span v-for="day in weekdayLabels" :key="day" class="py-1 text-[10px] font-medium uppercase text-stone-400">{{ day }}</span>
+                    <span
+                      v-for="cell in month.cells"
+                      :key="cell.key"
+                      class="relative grid aspect-square place-items-center"
+                    >
+                      <button
+                        v-if="cell.day"
+                        type="button"
+                        class="relative flex h-full w-full flex-col items-center justify-center gap-0.5 overflow-hidden rounded-md px-0.5 text-xs transition"
+                        :class="[
+                          cell.blocked ? 'cursor-not-allowed bg-stone-200 text-stone-500' : cell.past ? 'cursor-not-allowed text-stone-300' : cell.isSpecial ? 'bg-amber-100 text-stone-800 ring-1 ring-amber-300 hover:bg-amber-200' : 'bg-emerald-100 text-stone-800 hover:bg-emerald-200',
+                          cell.date === selectedStart || cell.date === selectedEnd ? '!bg-[#a02f27] !text-white !ring-0' : '',
+                          selectedStart && selectedEnd && cell.date > selectedStart && cell.date < selectedEnd && !cell.blocked ? '!bg-emerald-200' : '',
+                        ]"
+                        :disabled="cell.blocked || cell.past"
+                        :aria-label="`${formatDate(cell.date)}, ${cell.blocked ? 'tidak tersedia' : `${formatCurrency(cell.price)}${cell.isSpecial ? ' (harga khusus)' : ''}`}`"
+                        @click="selectDate(cell.date)"
+                      >
+                        <span :class="cell.blocked ? 'line-through' : 'font-semibold'">{{ cell.day }}</span>
+                        <span
+                          v-if="!cell.blocked"
+                          class="w-full truncate text-[8px] font-medium leading-none sm:text-[9px]"
+                          :class="cell.date === selectedStart || cell.date === selectedEnd ? 'text-white/90' : cell.isSpecial ? 'text-amber-800' : 'text-emerald-800'"
+                        >
+                          {{ formatCompactPrice(cell.price) }}
+                        </span>
+                      </button>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-stone-100 pt-4 text-xs text-stone-500">
+                <span class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded-sm bg-emerald-100 ring-1 ring-emerald-200" /> Tersedia</span>
+                <span class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded-sm bg-amber-100 ring-1 ring-amber-300" /> Harga khusus</span>
+                <span class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded-sm bg-stone-200" /> Tidak tersedia</span>
+              </div>
+              <p class="mt-2 text-[11px] text-stone-500">Harga di setiap tanggal sudah termasuk harga khusus jika tersedia.</p>
+              <p v-if="dateError" role="alert" class="mt-3 text-xs text-red-700">{{ dateError }}</p>
+            </section>
+
+            <section class="rounded-2xl border border-stone-200 p-5 sm:p-7">
+              <h2 class="font-serif text-xl font-semibold">Fasilitas yang ditawarkan</h2>
+              <p class="mt-1 text-xs text-stone-500">Semua yang Anda butuhkan untuk menginap dengan nyaman.</p>
+              <ul class="mt-5 flex flex-wrap gap-x-6 gap-y-4">
+                <li v-for="facility in villa.facilities" :key="facility" class="inline-flex items-center gap-2 text-sm text-stone-700">
+                  <span class="h-2 w-2 rounded-full bg-stone-400" aria-hidden="true" />
+                  {{ facility }}
+                </li>
+                <li v-if="!villa.facilities.length" class="text-sm text-stone-500">Informasi fasilitas belum tersedia.</li>
+              </ul>
+            </section>
+
+            <section
+              class="rounded-2xl border border-stone-200 p-5 sm:p-7"
+              :class="locationCoordinates ? 'cursor-pointer transition hover:border-stone-300' : ''"
+              :role="locationCoordinates ? 'link' : undefined"
+              :tabindex="locationCoordinates ? 0 : undefined"
+              :aria-label="locationCoordinates ? 'Buka lokasi villa di Google Maps' : 'Lokasi villa belum tersedia'"
+              @click="locationCoordinates && openGoogleMaps()"
+              @keydown.enter="locationCoordinates && openGoogleMaps()"
+              @keydown.space.prevent="locationCoordinates && openGoogleMaps()"
+            >
+              <h2 class="font-serif text-xl font-semibold">Lokasi Villa</h2>
+              <p class="mt-1 text-xs text-stone-500">Google maps Direct</p>
+
+              <div
+                v-if="locationCoordinates"
+                ref="villaMapElement"
+                class="mt-4 h-72 overflow-hidden rounded-xl border border-stone-100 bg-stone-100"
+              />
+              <div v-else class="mt-4 h-72 rounded-xl border border-stone-100 bg-white" aria-hidden="true" />
+            </section>
+          </div>
+
+          <aside class="lg:sticky lg:top-24">
+            <section class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+              <p class="text-xs text-stone-500">Your Trip</p>
+              <p class="mt-1 font-serif text-2xl font-semibold">
+                {{ formatCurrency(displayNightlyPrice) }}
+                <span class="font-sans text-xs font-normal text-stone-500">/malam</span>
+              </p>
+
+              <div class="mt-4 grid grid-cols-2 overflow-hidden rounded-xl border border-stone-200">
+                <button type="button" class="border-b border-r border-stone-200 p-3 text-left" @click="scrollToAvailability">
+                  <span class="block text-[11px] text-stone-500">Check-in</span>
+                  <span class="mt-1 flex items-center gap-1.5 text-xs font-medium"><CalendarDays :size="14" /> {{ formatDate(selectedStart) }}</span>
+                </button>
+                <button type="button" class="border-b border-stone-200 p-3 text-left" @click="scrollToAvailability">
+                  <span class="block text-[11px] text-stone-500">Check-out</span>
+                  <span class="mt-1 flex items-center gap-1.5 text-xs font-medium"><CalendarDays :size="14" /> {{ formatDate(selectedEnd) }}</span>
+                </button>
+                <label class="col-span-2 p-3">
+                  <span class="block text-[11px] text-stone-500">Tamu</span>
+                  <select v-model.number="guests" class="mt-1 w-full bg-transparent text-sm font-medium outline-none">
+                    <option v-for="guest in guestOptions" :key="guest" :value="guest">{{ guest }} Tamu</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="mt-5">
+                <h2 class="text-xs font-semibold uppercase tracking-wide text-stone-800">Rincian harga</h2>
+                <div v-if="nights" class="mt-3 space-y-2.5 text-xs">
+                  <div
+                    v-for="row in priceBreakdown"
+                    :key="row.key"
+                    class="flex justify-between gap-3"
+                    :class="row.source === 'SPECIAL' ? 'rounded-md bg-amber-50 px-2 py-1.5 text-amber-900' : 'text-stone-600'"
+                  >
+                    <span>
+                      <span v-if="row.source === 'SPECIAL'" class="mr-1 inline-flex rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">Spesial</span>
+                      {{ row.label }} ({{ row.count }} malam × {{ formatCurrency(row.price) }})
+                    </span>
+                    <span class="shrink-0 font-medium">{{ formatCurrency(row.count * row.price) }}</span>
+                  </div>
+                  <div v-if="specialDatesInRange.length" class="flex justify-between border-t border-stone-100 pt-3 text-amber-800">
+                    <span>Total harga khusus ({{ specialDatesInRange.length }} malam)</span>
+                    <span class="font-medium">{{ formatCurrency(specialTotal) }}</span>
+                  </div>
+                  <div v-if="specialDatesInRange.length" class="flex justify-between text-stone-500">
+                    <span>Total harga normal ({{ nights - specialDatesInRange.length }} malam)</span>
+                    <span class="font-medium text-stone-800">{{ formatCurrency(normalTotal) }}</span>
+                  </div>
+                  <div class="flex justify-between border-t border-stone-100 pt-3 text-stone-500">
+                    <span>Subtotal ({{ nights }} malam)</span>
+                    <span class="font-medium text-stone-800">{{ formatCurrency(totalPrice) }}</span>
+                  </div>
+                </div>
+                <p v-else class="mt-2 text-xs leading-5 text-stone-500">Pilih tanggal untuk melihat perkiraan harga menginap.</p>
+                <div class="mt-4 flex justify-between border-t border-stone-200 pt-4 font-semibold">
+                  <span class="text-sm">Total estimate</span>
+                  <span class="font-serif text-lg">{{ formatCurrency(totalPrice) }}</span>
+                </div>
+              </div>
+
+              <div v-if="upcomingSpecialPrices.length" class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3">
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-amber-900">Tanggal harga khusus</p>
+                <ul class="mt-2 space-y-1 text-[11px] text-amber-900">
+                  <li v-for="specialPrice in upcomingSpecialPrices" :key="specialPrice.id" class="flex justify-between gap-2">
+                    <span>{{ formatShortDate(specialPrice.date.slice(0, 10)) }}{{ specialPrice.label ? ` · ${specialPrice.label}` : '' }}</span>
+                    <span class="shrink-0 font-semibold">{{ formatCurrency(specialPrice.price) }}</span>
+                  </li>
+                </ul>
+              </div>
+
+              <button
+                type="button"
+                class="mt-5 min-h-12 w-full rounded-lg bg-[#a02f27] px-4 text-sm font-semibold text-white transition hover:bg-[#81251f] disabled:cursor-not-allowed disabled:bg-stone-300"
+                :disabled="!selectedStart || !selectedEnd || !nights"
+                @click="bookVilla"
+              >
+                Booking Sekarang
+              </button>
+              <p class="mt-2 text-center text-[11px] text-stone-500">Anda belum dikenakan biaya.</p>
+            </section>
+          </aside>
+        </div>
+      </template>
+    </div>
+
+    <section class="px-4 pb-16 sm:px-7 sm:pb-20 lg:px-10">
+      <div class="mx-auto max-w-7xl">
+        <div class="text-center">
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#bd725e]">Kami siap membantu</p>
+          <h2 class="mt-2 font-serif text-3xl font-semibold sm:text-4xl">Frequently Asked Questions</h2>
+          <p class="mt-3 text-sm text-stone-500">Informasi yang sering ditanyakan sebelum memesan villa.</p>
+        </div>
+        <div class="mx-auto mt-8 grid max-w-5xl gap-4 md:grid-cols-2">
+          <details class="rounded-xl border border-stone-200 p-5" open>
+            <summary class="cursor-pointer font-semibold text-stone-800">Apakah villa tersedia untuk disewa harian?</summary>
+            <p class="mt-3 text-sm leading-6 text-stone-500">Pilih tanggal check-in dan check-out pada kalender untuk melihat ketersediaan dan perkiraan harga villa.</p>
+          </details>
+          <details class="rounded-xl border border-stone-200 p-5">
+            <summary class="cursor-pointer font-semibold text-stone-800">Berapa kapasitas maksimal tamu?</summary>
+            <p class="mt-3 text-sm leading-6 text-stone-500">Kapasitas maksimal setiap villa tertera pada informasi tamu dan pilihan jumlah tamu.</p>
+          </details>
+          <details class="rounded-xl border border-stone-200 p-5">
+            <summary class="cursor-pointer font-semibold text-stone-800">Bagaimana cara menghitung harga sewa?</summary>
+            <p class="mt-3 text-sm leading-6 text-stone-500">Harga dihitung dari jumlah malam dan tarif weekday, Jumat, atau Sabtu sesuai tanggal menginap.</p>
+          </details>
+          <details class="rounded-xl border border-stone-200 p-5">
+            <summary class="cursor-pointer font-semibold text-stone-800">Apa arti tanggal yang dicoret?</summary>
+            <p class="mt-3 text-sm leading-6 text-stone-500">Tanggal tersebut sedang diblokir atau sudah memiliki reservasi aktif.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <HolidayCta />
+    <Footer />
+
+    <div
+      v-if="activeImageIndex !== null && focusImages.length"
+      class="fixed inset-0 z-[80] flex items-center justify-center overflow-hidden bg-black/95 p-4 sm:p-8"
+      style="touch-action: pan-y"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Galeri foto villa"
+      @click.self="onViewerBackdropClick"
+      @pointerdown="onPointerDown"
+      @pointermove="onPointerMove"
+      @pointerup="onPointerEnd"
+      @pointercancel="onPointerEnd"
+    >
+      <button type="button" class="absolute right-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Tutup foto" @click="closeImageViewer">
+        <X :size="22" />
+      </button>
+      <!-- Tombol panah hanya tampil di desktop; HP & tablet berpindah foto dengan geser -->
+      <button
+        v-if="isDesktop && focusImages.length > 1"
+        type="button"
+        class="absolute left-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:left-8"
+        aria-label="Foto sebelumnya"
+        @click="showPreviousImage"
+      >
+        <ChevronLeft :size="22" />
+      </button>
+      <img
+        :src="focusImages[activeImageIndex]"
+        :alt="`${villa?.name ?? 'Villa'} - foto ${activeImageIndex + 1}`"
+        class="max-h-[86vh] max-w-full select-none object-contain"
+        :class="isDesktop && focusImages.length > 1 ? 'cursor-grab active:cursor-grabbing' : ''"
+        :style="{
+          transform: `translateX(${dragX}px)`,
+          transition: isDragging ? 'none' : `transform ${SLIDE_DURATION}ms ease-out`,
+        }"
+        draggable="false"
+        @dragstart.prevent
+      />
+      <button
+        v-if="isDesktop && focusImages.length > 1"
+        type="button"
+        class="absolute right-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:right-8"
+        aria-label="Foto berikutnya"
+        @click="showNextImage"
+      >
+        <ChevronRight :size="22" />
+      </button>
+      <p class="absolute bottom-4 text-xs text-white/75">{{ activeImageIndex + 1 }} / {{ focusImages.length }}</p>
+    </div>
+  </main>
+</template>
