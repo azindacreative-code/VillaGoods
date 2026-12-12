@@ -1,1 +1,29 @@
 @import "tailwindcss";
+
+:root {
+  --palette-terracotta: #974315;
+  --palette-azul-golfinho: #788990;
+  --palette-bege-rose: #e3d6c5;
+  --palette-perola: #f8f3f0;
+  --palette-verde-claro: #8d957e;
+  --brand-red: #a02f27;
+  --brand-red-hover: #81251f;
+}
+
+@theme {
+  --color-palette-terracotta: #974315;
+  --color-palette-azul-golfinho: #788990;
+  --color-palette-bege-rose: #e3d6c5;
+  --color-palette-perola: #f8f3f0;
+  --color-palette-verde-claro: #8d957e;
+}
+
+body {
+  background-color: var(--palette-perola);
+  color: #292521;
+}
+
+::selection {
+  background: var(--palette-bege-rose);
+  color: #542b17;
+}

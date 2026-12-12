@@ -50,6 +50,9 @@ importers:
       vue-router:
         specifier: ^5.4.0
         version: 5.4.0(@vue/compiler-sfc@3.5.44)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@6.0.3)(vue@3.5.44(typescript@6.0.3)))(rolldown@1.2.15)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0))(vue@3.5.44(typescript@6.0.3))
+      vue-snowfall:
+        specifier: 1.1.8
+        version: 1.1.8(vue@3.5.44(typescript@6.0.3))
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -951,6 +954,11 @@ packages:
       vite:
         optional: true
 
+  vue-snowfall@1.1.8:
+    resolution: {integrity: sha512-dDw6iqS05XzoxQylHtJgjRIWqUJB/737Ec4Ls9DCXxlQX5xeAdHZLIup5JgmhHhxKINH7BiLH8pKGqvKh/1XAw==}
+    peerDependencies:
+      vue: ^3.0.0
+
   vue-tsc@3.3.13:
     resolution: {integrity: sha512-jE4/bXdOMSHVxEGgQCqNllJy+9N3Gx6tfSAsg0yhFK/MAN6eXqISihupnDEKSCt12VVnjN2gI3AqLYcqoh5x/A==}
     hasBin: true
@@ -1707,6 +1715,10 @@ snapshots:
       - rollup
       - unloader
       - webpack
+
+  vue-snowfall@1.1.8(vue@3.5.44(typescript@6.0.3)):
+    dependencies:
+      vue: 3.5.44(typescript@6.0.3)
 
   vue-tsc@3.3.13(typescript@6.0.3):
     dependencies:

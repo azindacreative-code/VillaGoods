@@ -653,21 +653,21 @@ watch(
 </script>
 
 <template>
-  <main class="min-h-screen bg-white text-stone-900">
+  <main class="min-h-screen bg-palette-perola text-[#292521]">
     <Navbar solid />
 
     <div class="mx-auto max-w-7xl px-4 pb-14 pt-24 sm:px-7 sm:pt-28 lg:px-10">
       <div
         v-if="isLoading"
         role="status"
-        class="rounded-2xl bg-stone-50 px-6 py-20 text-center text-sm text-stone-500"
+        class="rounded-2xl bg-palette-perola px-6 py-20 text-center text-sm text-[#788990]"
       >
         Memuat detail villa...
       </div>
       <div
         v-else-if="loadError"
         role="alert"
-        class="rounded-2xl bg-red-50 px-6 py-20 text-center text-sm text-red-700"
+        class="rounded-2xl bg-[#f8e9e6] px-6 py-20 text-center text-sm text-[#a02f27]"
       >
         {{ loadError }}
       </div>
@@ -675,13 +675,13 @@ watch(
       <template v-else-if="villa">
         <section
           aria-label="Galeri foto villa"
-          class="grid auto-rows-[110px] grid-cols-2 gap-2 overflow-hidden rounded-2xl bg-stone-100 sm:auto-rows-[150px] sm:grid-cols-4 sm:gap-2.5"
+          class="grid auto-rows-[110px] grid-cols-2 gap-2 overflow-hidden rounded-2xl bg-palette-bege-rose sm:auto-rows-[150px] sm:grid-cols-4 sm:gap-2.5"
         >
           <button
             v-for="(image, index) in focusImages"
             :key="`${image}-${index}`"
             type="button"
-            class="group relative overflow-hidden bg-stone-100 text-left"
+            class="group relative overflow-hidden bg-palette-bege-rose text-left"
             :class="index === 0 ? 'col-span-2 row-span-2' : ''"
             :aria-label="`Lihat foto ${index + 1} dari ${villa.name}`"
             @click="activeImageIndex = index"
@@ -693,14 +693,14 @@ watch(
             />
             <span
               v-if="index === 0"
-              class="absolute bottom-3 left-3 rounded-lg bg-white/95 px-3 py-2 text-xs font-medium text-stone-800 shadow"
+              class="absolute bottom-3 left-3 rounded-lg bg-palette-perola/95 px-3 py-2 text-xs font-medium text-[#403a33] shadow"
             >
               Lihat semua foto
             </span>
           </button>
           <div
             v-if="!villa.images.length"
-            class="col-span-2 grid place-items-center text-sm text-stone-400 sm:col-span-4"
+            class="col-span-2 grid place-items-center text-sm text-[#788990] sm:col-span-4"
           >
             Foto villa belum tersedia.
           </div>
@@ -710,7 +710,7 @@ watch(
           class="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(310px,0.8fr)]"
         >
           <div class="min-w-0 space-y-6">
-            <section class="rounded-2xl border border-stone-200 p-5 sm:p-7">
+            <section class="rounded-2xl border border-palette-bege-rose p-5 sm:p-7">
               <div class="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <span
@@ -723,14 +723,14 @@ watch(
                     {{ villa.name }}
                   </h1>
                   <p
-                    class="mt-2 flex items-center gap-1.5 text-sm text-stone-500"
+                    class="mt-2 flex items-center gap-1.5 text-sm text-[#788990]"
                   >
                     <MapPin :size="15" />
                     Indonesia, West Java, Puncak Bogor
                   </p>
                 </div>
                 <div
-                  class="flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1.5 text-sm font-semibold text-amber-700"
+                  class="flex items-center gap-1 rounded-full bg-palette-bege-rose px-3 py-1.5 text-sm font-semibold text-palette-terracotta"
                   :aria-label="`Rating ${displayedRating.toFixed(1)} dari 5, ${displayedReviewCount} ulasan`"
                 >
                   <span aria-hidden="true">★</span> {{ displayedRating.toFixed(1) }} <span class="text-xs font-normal">({{ displayedReviewCount }})</span>
@@ -738,7 +738,7 @@ watch(
               </div>
             </section>
             <div
-              class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 border border-stone-200 pt-5 pb-5 text-xs text-stone-600 sm:text-sm p-5 rounded-2xl"
+              class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 border border-palette-bege-rose pt-5 pb-5 text-xs text-[#62594f] sm:text-sm p-5 rounded-2xl"
             >
               <span class="inline-flex items-center gap-2"
                 ><UsersRound :size="16" /> {{ villa.guests }} guests</span
@@ -754,7 +754,7 @@ watch(
                 09:00 – 23:00
                 <span
                   class="font-semibold"
-                  :class="isOpen ? 'text-emerald-700' : 'text-red-700'"
+                  :class="isOpen ? 'text-palette-verde-claro' : 'text-[#a02f27]'"
                   >{{ isOpen ? "Open" : "Closed" }}</span
                 >
               </span>
@@ -762,19 +762,19 @@ watch(
 
             <section
               id="availability"
-              class="scroll-mt-24 rounded-2xl border border-stone-200 p-4 sm:p-6"
+              class="scroll-mt-24 rounded-2xl border border-palette-bege-rose p-4 sm:p-6"
             >
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 class="font-serif text-xl font-semibold">Ketersediaan</h2>
-                  <p class="mt-1 text-xs text-stone-500">
+                  <p class="mt-1 text-xs text-[#788990]">
                     Pilih tanggal check-in, lalu tanggal check-out.
                   </p>
                 </div>
                 <div class="flex items-center gap-2">
                   <button
                     type="button"
-                    class="grid h-9 w-9 place-items-center rounded-lg border border-stone-200 text-stone-700 transition hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    class="grid h-9 w-9 place-items-center rounded-lg border border-palette-bege-rose text-[#51483f] transition hover:bg-palette-perola disabled:cursor-not-allowed disabled:opacity-40"
                     aria-label="Bulan sebelumnya"
                     :disabled="!canGoToPreviousMonth"
                     @click="shiftCalendar(-1)"
@@ -783,7 +783,7 @@ watch(
                   </button>
                   <button
                     type="button"
-                    class="grid h-9 w-9 place-items-center rounded-lg border border-stone-200 text-stone-700 transition hover:bg-stone-50"
+                    class="grid h-9 w-9 place-items-center rounded-lg border border-palette-bege-rose text-[#51483f] transition hover:bg-palette-perola"
                     aria-label="Bulan berikutnya"
                     @click="shiftCalendar(1)"
                   >
@@ -801,7 +801,7 @@ watch(
                     <span
                       v-for="day in weekdayLabels"
                       :key="day"
-                      class="py-1 text-[10px] font-medium uppercase text-stone-400"
+                      class="py-1 text-[10px] font-medium uppercase text-[#788990]"
                       >{{ day }}</span
                     >
                     <span
@@ -815,12 +815,12 @@ watch(
                         class="relative flex h-full w-full flex-col items-center justify-center gap-0.5 overflow-hidden rounded-md px-0.5 text-xs transition"
                         :class="[
                           cell.blocked
-                            ? 'cursor-not-allowed bg-stone-200 text-stone-500'
+                            ? 'cursor-not-allowed bg-palette-bege-rose text-[#788990]'
                             : cell.past
                               ? 'cursor-not-allowed text-stone-300'
                               : cell.isSpecial
-                                ? 'bg-amber-100 text-stone-800 ring-1 ring-amber-300 hover:bg-amber-200'
-                                : 'bg-emerald-100 text-stone-800 hover:bg-emerald-200',
+                                ? 'bg-palette-bege-rose text-[#403a33] ring-1 ring-amber-300 hover:bg-palette-terracotta/20'
+                                : 'bg-palette-verde-claro/20 text-[#403a33] hover:bg-palette-verde-claro/30',
                           cell.date === selectedStart ||
                           cell.date === selectedEnd
                             ? '!bg-[#a02f27] !text-white !ring-0'
@@ -830,7 +830,7 @@ watch(
                           cell.date > selectedStart &&
                           cell.date < selectedEnd &&
                           !cell.blocked
-                            ? '!bg-emerald-200'
+                            ? '!bg-palette-verde-claro/30'
                             : '',
                         ]"
                         :disabled="cell.blocked || cell.past"
@@ -851,8 +851,8 @@ watch(
                             cell.date === selectedEnd
                               ? 'text-white/90'
                               : cell.isSpecial
-                                ? 'text-amber-800'
-                                : 'text-emerald-800'
+                                ? 'text-palette-terracotta'
+                                : 'text-palette-verde-claro'
                           "
                         >
                           {{ formatCompactPrice(cell.price) }}
@@ -864,61 +864,61 @@ watch(
               </div>
 
               <div
-                class="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-stone-100 pt-4 text-xs text-stone-500"
+                class="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-palette-bege-rose pt-4 text-xs text-[#788990]"
               >
                 <span class="inline-flex items-center gap-2"
                   ><span
-                    class="h-3 w-3 rounded-sm bg-emerald-100 ring-1 ring-emerald-200"
+                    class="h-3 w-3 rounded-sm bg-palette-verde-claro/20 ring-1 ring-emerald-200"
                   />
                   Tersedia</span
                 >
                 <span class="inline-flex items-center gap-2"
                   ><span
-                    class="h-3 w-3 rounded-sm bg-amber-100 ring-1 ring-amber-300"
+                    class="h-3 w-3 rounded-sm bg-palette-bege-rose ring-1 ring-amber-300"
                   />
                   Harga khusus</span
                 >
                 <span class="inline-flex items-center gap-2"
-                  ><span class="h-3 w-3 rounded-sm bg-stone-200" /> Tidak
+                  ><span class="h-3 w-3 rounded-sm bg-palette-bege-rose" /> Tidak
                   tersedia</span
                 >
               </div>
-              <p class="mt-2 text-[11px] text-stone-500">
+              <p class="mt-2 text-[11px] text-[#788990]">
                 Harga di setiap tanggal sudah termasuk harga khusus jika
                 tersedia.
               </p>
               <p
                 v-if="dateError"
                 role="alert"
-                class="mt-3 text-xs text-red-700"
+                class="mt-3 text-xs text-[#a02f27]"
               >
                 {{ dateError }}
               </p>
             </section>
 
-            <section class="rounded-2xl border border-stone-200 p-5 sm:p-7">
+            <section class="rounded-2xl border border-palette-bege-rose p-5 sm:p-7">
               <h2 class="font-serif text-xl font-semibold">
                 Fasilitas yang ditawarkan
               </h2>
-              <p class="mt-1 text-xs text-stone-500">
+              <p class="mt-1 text-xs text-[#788990]">
                 Semua yang Anda butuhkan untuk menginap dengan nyaman.
               </p>
               <ul class="mt-5 flex flex-wrap gap-x-6 gap-y-4">
                 <li
                   v-for="(item, index) in resolvedFacilities"
                   :key="`${item.raw}-${index}`"
-                  class="inline-flex items-center gap-2 text-sm text-stone-700"
+                  class="inline-flex items-center gap-2 text-sm text-[#51483f]"
                 >
                   <component
                     :is="item.icon"
-                    class="h-4 w-4 shrink-0 text-stone-500"
+                    class="h-4 w-4 shrink-0 text-[#788990]"
                     aria-hidden="true"
                   />
                   <span>{{ item.label }}</span>
                 </li>
                 <li
                   v-if="!resolvedFacilities.length"
-                  class="text-sm text-stone-500"
+                  class="text-sm text-[#788990]"
                 >
                   Informasi fasilitas belum tersedia.
                 </li>
@@ -926,7 +926,7 @@ watch(
             </section>
 
             <section
-              class="relative isolate z-0 rounded-2xl border border-stone-200 p-5 sm:p-7"
+              class="relative isolate z-0 rounded-2xl border border-palette-bege-rose p-5 sm:p-7"
               :class="
                 locationCoordinates
                   ? 'cursor-pointer transition hover:border-stone-300'
@@ -944,16 +944,16 @@ watch(
               @keydown.space.prevent="locationCoordinates && openGoogleMaps()"
             >
               <h2 class="font-serif text-xl font-semibold">Lokasi Villa</h2>
-              <p class="mt-1 text-xs text-stone-500">Google maps Direct</p>
+              <p class="mt-1 text-xs text-[#788990]">Google maps Direct</p>
 
               <div
                 v-if="locationCoordinates"
                 ref="villaMapElement"
-                class="relative isolate z-0 mt-4 h-72 overflow-hidden rounded-xl border border-stone-100 bg-stone-100"
+                class="relative isolate z-0 mt-4 h-72 overflow-hidden rounded-xl border border-palette-bege-rose bg-palette-bege-rose"
               />
               <div
                 v-else
-                class="mt-4 h-72 rounded-xl border border-stone-100 bg-white"
+                class="mt-4 h-72 rounded-xl border border-palette-bege-rose bg-palette-perola"
                 aria-hidden="true"
               />
             </section>
@@ -961,25 +961,25 @@ watch(
 
           <aside class="lg:sticky lg:top-24">
             <section
-              class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6"
+              class="rounded-2xl border border-palette-bege-rose bg-palette-perola p-5 shadow-sm sm:p-6"
             >
-              <p class="text-xs text-stone-500">Your Trip</p>
+              <p class="text-xs text-[#788990]">Your Trip</p>
               <p class="mt-1 font-serif text-2xl font-semibold">
                 {{ formatCurrency(displayNightlyPrice) }}
-                <span class="font-sans text-xs font-normal text-stone-500"
+                <span class="font-sans text-xs font-normal text-[#788990]"
                   >/malam</span
                 >
               </p>
 
               <div
-                class="mt-4 grid grid-cols-2 overflow-hidden rounded-xl border border-stone-200"
+                class="mt-4 grid grid-cols-2 overflow-hidden rounded-xl border border-palette-bege-rose"
               >
                 <button
                   type="button"
-                  class="border-b border-r border-stone-200 p-3 text-left"
+                  class="border-b border-r border-palette-bege-rose p-3 text-left"
                   @click="scrollToAvailability"
                 >
-                  <span class="block text-[11px] text-stone-500">Check-in</span>
+                  <span class="block text-[11px] text-[#788990]">Check-in</span>
                   <span
                     class="mt-1 flex items-center gap-1.5 text-xs font-medium"
                     ><CalendarDays :size="14" />
@@ -988,10 +988,10 @@ watch(
                 </button>
                 <button
                   type="button"
-                  class="border-b border-stone-200 p-3 text-left"
+                  class="border-b border-palette-bege-rose p-3 text-left"
                   @click="scrollToAvailability"
                 >
-                  <span class="block text-[11px] text-stone-500"
+                  <span class="block text-[11px] text-[#788990]"
                     >Check-out</span
                   >
                   <span
@@ -1001,7 +1001,7 @@ watch(
                   >
                 </button>
                 <label class="col-span-2 p-3">
-                  <span class="block text-[11px] text-stone-500">Tamu</span>
+                  <span class="block text-[11px] text-[#788990]">Tamu</span>
                   <select
                     v-model.number="guests"
                     class="mt-1 w-full bg-transparent text-sm font-medium outline-none"
@@ -1019,7 +1019,7 @@ watch(
 
               <div class="mt-5">
                 <h2
-                  class="text-xs font-semibold uppercase tracking-wide text-stone-800"
+                  class="text-xs font-semibold uppercase tracking-wide text-[#403a33]"
                 >
                   Rincian harga
                 </h2>
@@ -1030,14 +1030,14 @@ watch(
                     class="flex justify-between gap-3"
                     :class="
                       row.source === 'SPECIAL'
-                        ? 'rounded-md bg-amber-50 px-2 py-1.5 text-amber-900'
-                        : 'text-stone-600'
+                        ? 'rounded-md bg-palette-bege-rose px-2 py-1.5 text-palette-terracotta'
+                        : 'text-[#62594f]'
                     "
                   >
                     <span>
                       <span
                         v-if="row.source === 'SPECIAL'"
-                        class="mr-1 inline-flex rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900"
+                        class="mr-1 inline-flex rounded bg-palette-terracotta/20 px-1.5 py-0.5 text-[10px] font-semibold text-palette-terracotta"
                         >Spesial</span
                       >
                       {{ row.label }} ({{ row.count }} malam ×
@@ -1049,7 +1049,7 @@ watch(
                   </div>
                   <div
                     v-if="specialDatesInRange.length"
-                    class="flex justify-between border-t border-stone-100 pt-3 text-amber-800"
+                    class="flex justify-between border-t border-palette-bege-rose pt-3 text-palette-terracotta"
                   >
                     <span
                       >Total harga khusus ({{
@@ -1063,7 +1063,7 @@ watch(
                   </div>
                   <div
                     v-if="specialDatesInRange.length"
-                    class="flex justify-between text-stone-500"
+                    class="flex justify-between text-[#788990]"
                   >
                     <span
                       >Total harga normal ({{
@@ -1071,24 +1071,24 @@ watch(
                       }}
                       malam)</span
                     >
-                    <span class="font-medium text-stone-800">{{
+                    <span class="font-medium text-[#403a33]">{{
                       formatCurrency(normalTotal)
                     }}</span>
                   </div>
                   <div
-                    class="flex justify-between border-t border-stone-100 pt-3 text-stone-500"
+                    class="flex justify-between border-t border-palette-bege-rose pt-3 text-[#788990]"
                   >
                     <span>Subtotal ({{ nights }} malam)</span>
-                    <span class="font-medium text-stone-800">{{
+                    <span class="font-medium text-[#403a33]">{{
                       formatCurrency(totalPrice)
                     }}</span>
                   </div>
                 </div>
-                <p v-else class="mt-2 text-xs leading-5 text-stone-500">
+                <p v-else class="mt-2 text-xs leading-5 text-[#788990]">
                   Pilih tanggal untuk melihat perkiraan harga menginap.
                 </p>
                 <div
-                  class="mt-4 flex justify-between border-t border-stone-200 pt-4 font-semibold"
+                  class="mt-4 flex justify-between border-t border-palette-bege-rose pt-4 font-semibold"
                 >
                   <span class="text-sm">Total estimate</span>
                   <span class="font-serif text-lg">{{
@@ -1099,14 +1099,14 @@ watch(
 
               <div
                 v-if="upcomingSpecialPrices.length"
-                class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3"
+                class="mt-4 rounded-xl border border-amber-200 bg-palette-bege-rose p-3"
               >
                 <p
-                  class="text-[11px] font-semibold uppercase tracking-wide text-amber-900"
+                  class="text-[11px] font-semibold uppercase tracking-wide text-palette-terracotta"
                 >
                   Tanggal harga khusus
                 </p>
-                <ul class="mt-2 space-y-1 text-[11px] text-amber-900">
+                <ul class="mt-2 space-y-1 text-[11px] text-palette-terracotta">
                   <li
                     v-for="specialPrice in upcomingSpecialPrices"
                     :key="specialPrice.id"
@@ -1133,7 +1133,7 @@ watch(
               >
                 Booking Sekarang
               </button>
-              <p class="mt-2 text-center text-[11px] text-stone-500">
+              <p class="mt-2 text-center text-[11px] text-[#788990]">
                 Anda belum dikenakan biaya.
               </p>
             </section>
@@ -1143,59 +1143,59 @@ watch(
     </div>
 
     <section v-if="villa" id="villa-ratings" class="px-4 pb-14 sm:px-7 lg:px-10">
-      <div class="mx-auto max-w-7xl rounded-2xl border border-stone-200 bg-[#fbf9f7] p-5 sm:p-8">
+      <div class="mx-auto max-w-7xl rounded-2xl border border-palette-bege-rose bg-[#fbf9f7] p-5 sm:p-8">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#bd725e]">Pengalaman tamu</p>
             <h2 class="mt-2 font-serif text-2xl font-semibold sm:text-3xl">Rating & Ulasan</h2>
           </div>
-          <div class="flex items-center gap-3 rounded-xl bg-white px-4 py-3 shadow-sm">
-            <span class="text-3xl font-semibold text-stone-900">{{ displayedRating.toFixed(1) }}</span>
+          <div class="flex items-center gap-3 rounded-xl bg-palette-perola px-4 py-3 shadow-sm">
+            <span class="text-3xl font-semibold text-[#292521]">{{ displayedRating.toFixed(1) }}</span>
             <span>
               <span class="flex gap-0.5 text-amber-400" aria-label="Lima bintang">
                 <span v-for="star in 5" :key="star" aria-hidden="true">★</span>
               </span>
-              <span class="mt-1 block text-xs text-stone-500">{{ displayedReviewCount }} ulasan</span>
+              <span class="mt-1 block text-xs text-[#788990]">{{ displayedReviewCount }} ulasan</span>
             </span>
           </div>
         </div>
 
         <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,0.8fr)]">
           <div>
-            <p v-if="ratingLoadError" class="mb-3 text-sm text-amber-800" role="status">{{ ratingLoadError }}</p>
-            <p v-if="!ratingSummary?.ratings.length" class="rounded-xl bg-white p-5 text-sm text-stone-500">Belum ada ulasan tamu. Jadilah yang pertama berbagi pengalaman.</p>
+            <p v-if="ratingLoadError" class="mb-3 text-sm text-palette-terracotta" role="status">{{ ratingLoadError }}</p>
+            <p v-if="!ratingSummary?.ratings.length" class="rounded-xl bg-palette-perola p-5 text-sm text-[#788990]">Belum ada ulasan tamu. Jadilah yang pertama berbagi pengalaman.</p>
             <div v-else class="max-h-[480px] space-y-3 overflow-y-auto pr-1">
-              <article v-for="review in ratingSummary.ratings" :key="review.id" class="rounded-xl bg-white p-4 shadow-sm">
+              <article v-for="review in ratingSummary.ratings" :key="review.id" class="rounded-xl bg-palette-perola p-4 shadow-sm">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p class="font-semibold text-stone-900">{{ review.name || 'Tamu Villa' }}</p>
-                    <p class="mt-0.5 text-xs text-stone-400">{{ formatReviewDate(review.createdAt) }}</p>
+                    <p class="font-semibold text-[#292521]">{{ review.name || 'Tamu Villa' }}</p>
+                    <p class="mt-0.5 text-xs text-[#788990]">{{ formatReviewDate(review.createdAt) }}</p>
                   </div>
-                  <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-sm font-semibold text-amber-700"><span aria-hidden="true">★</span>{{ review.rating }}.0</span>
+                  <span class="inline-flex items-center gap-1 rounded-full bg-palette-bege-rose px-2.5 py-1 text-sm font-semibold text-palette-terracotta"><span aria-hidden="true">★</span>{{ review.rating }}.0</span>
                 </div>
-                <p v-if="review.review" class="mt-3 whitespace-pre-line text-sm leading-6 text-stone-600">{{ review.review }}</p>
+                <p v-if="review.review" class="mt-3 whitespace-pre-line text-sm leading-6 text-[#62594f]">{{ review.review }}</p>
               </article>
             </div>
           </div>
 
-          <form class="h-fit rounded-xl bg-white p-5 shadow-sm" @submit.prevent="submitVillaRating">
+          <form class="h-fit rounded-xl bg-palette-perola p-5 shadow-sm" @submit.prevent="submitVillaRating">
             <h3 class="font-serif text-xl font-semibold">Bagikan ulasan Anda</h3>
-            <p class="mt-1 text-xs leading-5 text-stone-500">Tidak perlu login. Satu rating per browser untuk setiap villa.</p>
+            <p class="mt-1 text-xs leading-5 text-[#788990]">Tidak perlu login. Satu rating per browser untuk setiap villa.</p>
             <fieldset class="mt-4">
-              <legend class="text-sm font-medium text-stone-700">Rating bintang</legend>
+              <legend class="text-sm font-medium text-[#51483f]">Rating bintang</legend>
               <div class="mt-2 flex gap-1" role="radiogroup" aria-label="Pilih rating bintang">
                 <button v-for="star in 5" :key="star" type="button" class="rounded p-1 text-3xl leading-none transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a02f27]" :class="star <= ratingValue ? 'text-amber-400' : 'text-stone-300'" :aria-label="`${star} bintang`" :aria-pressed="ratingValue === star" @click="ratingValue = star">★</button>
               </div>
             </fieldset>
-            <label class="mt-4 block text-sm font-medium text-stone-700">Nama <span class="font-normal text-stone-400">(opsional)</span>
-              <input v-model.trim="reviewName" maxlength="80" autocomplete="name" class="mt-1 w-full rounded-lg border border-stone-200 px-3 py-2.5 text-sm outline-none focus:border-[#a02f27]" placeholder="Nama Anda">
+            <label class="mt-4 block text-sm font-medium text-[#51483f]">Nama <span class="font-normal text-[#788990]">(opsional)</span>
+              <input v-model.trim="reviewName" maxlength="80" autocomplete="name" class="mt-1 w-full rounded-lg border border-palette-bege-rose px-3 py-2.5 text-sm outline-none focus:border-[#a02f27]" placeholder="Nama Anda">
             </label>
-            <label class="mt-3 block text-sm font-medium text-stone-700">Ulasan <span class="font-normal text-stone-400">(opsional)</span>
-              <textarea v-model.trim="reviewText" maxlength="1000" rows="4" class="mt-1 w-full resize-y rounded-lg border border-stone-200 px-3 py-2.5 text-sm outline-none focus:border-[#a02f27]" placeholder="Ceritakan pengalaman menginap Anda..."></textarea>
-              <span class="mt-1 block text-right text-xs font-normal text-stone-400">{{ reviewText.length }}/1000</span>
+            <label class="mt-3 block text-sm font-medium text-[#51483f]">Ulasan <span class="font-normal text-[#788990]">(opsional)</span>
+              <textarea v-model.trim="reviewText" maxlength="1000" rows="4" class="mt-1 w-full resize-y rounded-lg border border-palette-bege-rose px-3 py-2.5 text-sm outline-none focus:border-[#a02f27]" placeholder="Ceritakan pengalaman menginap Anda..."></textarea>
+              <span class="mt-1 block text-right text-xs font-normal text-[#788990]">{{ reviewText.length }}/1000</span>
             </label>
-            <p v-if="ratingError" role="alert" class="mt-3 text-sm text-red-700">{{ ratingError }}</p>
-            <p v-if="ratingSuccess" role="status" class="mt-3 text-sm text-emerald-700">{{ ratingSuccess }}</p>
+            <p v-if="ratingError" role="alert" class="mt-3 text-sm text-[#a02f27]">{{ ratingError }}</p>
+            <p v-if="ratingSuccess" role="status" class="mt-3 text-sm text-palette-verde-claro">{{ ratingSuccess }}</p>
             <button type="submit" class="mt-4 min-h-11 w-full rounded-lg bg-[#a02f27] px-4 text-sm font-semibold text-white transition hover:bg-[#81251f] disabled:cursor-not-allowed disabled:opacity-50" :disabled="ratingSubmitting">
               {{ ratingSubmitting ? 'Mengirim…' : 'Kirim rating' }}
             </button>
@@ -1215,43 +1215,43 @@ watch(
           <h2 class="mt-2 font-serif text-3xl font-semibold sm:text-4xl">
             Frequently Asked Questions
           </h2>
-          <p class="mt-3 text-sm text-stone-500">
+          <p class="mt-3 text-sm text-[#788990]">
             Informasi yang sering ditanyakan sebelum memesan villa.
           </p>
         </div>
         <div class="mx-auto mt-8 grid max-w-5xl gap-4 md:grid-cols-2">
-          <details class="rounded-xl border border-stone-200 p-5" open>
-            <summary class="cursor-pointer font-semibold text-stone-800">
+          <details class="rounded-xl border border-palette-bege-rose p-5" open>
+            <summary class="cursor-pointer font-semibold text-[#403a33]">
               Apakah villa tersedia untuk disewa harian?
             </summary>
-            <p class="mt-3 text-sm leading-6 text-stone-500">
+            <p class="mt-3 text-sm leading-6 text-[#788990]">
               Pilih tanggal check-in dan check-out pada kalender untuk melihat
               ketersediaan dan perkiraan harga villa.
             </p>
           </details>
-          <details class="rounded-xl border border-stone-200 p-5">
-            <summary class="cursor-pointer font-semibold text-stone-800">
+          <details class="rounded-xl border border-palette-bege-rose p-5">
+            <summary class="cursor-pointer font-semibold text-[#403a33]">
               Berapa kapasitas maksimal tamu?
             </summary>
-            <p class="mt-3 text-sm leading-6 text-stone-500">
+            <p class="mt-3 text-sm leading-6 text-[#788990]">
               Kapasitas maksimal setiap villa tertera pada informasi tamu dan
               pilihan jumlah tamu.
             </p>
           </details>
-          <details class="rounded-xl border border-stone-200 p-5">
-            <summary class="cursor-pointer font-semibold text-stone-800">
+          <details class="rounded-xl border border-palette-bege-rose p-5">
+            <summary class="cursor-pointer font-semibold text-[#403a33]">
               Bagaimana cara menghitung harga sewa?
             </summary>
-            <p class="mt-3 text-sm leading-6 text-stone-500">
+            <p class="mt-3 text-sm leading-6 text-[#788990]">
               Harga dihitung dari jumlah malam dan tarif weekday, Jumat, atau
               Sabtu sesuai tanggal menginap.
             </p>
           </details>
-          <details class="rounded-xl border border-stone-200 p-5">
-            <summary class="cursor-pointer font-semibold text-stone-800">
+          <details class="rounded-xl border border-palette-bege-rose p-5">
+            <summary class="cursor-pointer font-semibold text-[#403a33]">
               Apa arti tanggal yang dicoret?
             </summary>
-            <p class="mt-3 text-sm leading-6 text-stone-500">
+            <p class="mt-3 text-sm leading-6 text-[#788990]">
               Tanggal tersebut sedang diblokir atau sudah memiliki reservasi
               aktif.
             </p>
@@ -1278,7 +1278,7 @@ watch(
     >
       <button
         type="button"
-        class="absolute right-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20"
+        class="absolute right-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-full bg-palette-perola/10 text-white hover:bg-palette-perola/20"
         aria-label="Tutup foto"
         @click="closeImageViewer"
       >
@@ -1288,7 +1288,7 @@ watch(
       <button
         v-if="isDesktop && focusImages.length > 1"
         type="button"
-        class="absolute left-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:left-8"
+        class="absolute left-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-palette-perola/10 text-white hover:bg-palette-perola/20 sm:left-8"
         aria-label="Foto sebelumnya"
         @click="showPreviousImage"
       >
@@ -1315,7 +1315,7 @@ watch(
       <button
         v-if="isDesktop && focusImages.length > 1"
         type="button"
-        class="absolute right-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:right-8"
+        class="absolute right-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-palette-perola/10 text-white hover:bg-palette-perola/20 sm:right-8"
         aria-label="Foto berikutnya"
         @click="showNextImage"
       >

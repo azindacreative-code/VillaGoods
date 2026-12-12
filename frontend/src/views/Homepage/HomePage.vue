@@ -23,6 +23,7 @@ useHead({
 })
 
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { useSnowfall } from 'vue-snowfall'
 import { RouterLink } from 'vue-router'
 import { animate } from 'animejs'
 import { ArrowRight, CalendarDays, Check, ChevronDown, CircleCheck, House, MapPin, Star, Users } from '@lucide/vue'
@@ -32,6 +33,26 @@ import Navbar from '../../components/Navbar.vue'
 import { getDashboardVillas, type Villa } from "../../service/AdminService/AdminDashboard.ts"
 
 const villas = ref<Villa[]>([])
+const showNewYearSnow = ref(false)
+const snowfall = useSnowfall({
+  interval: 350,
+  minSpeed: 12,
+  maxSpeed: 24,
+  minSize: 5,
+  maxSize: 15,
+  color: '#ffffff',
+  zIndex: 60,
+  maxFlakes: 70,
+  chaos: 35,
+})
+
+onMounted(() => {
+  showNewYearSnow.value = new Date().getMonth() === 11
+  if (showNewYearSnow.value) snowfall.startSnowflakes()
+})
+
+onUnmounted(() => snowfall.stopSnowflakes())
+
 const isLoadingVillas = ref(true)
 const villaLoadError = ref('')
 
@@ -138,10 +159,10 @@ onUnmounted(() => statsObserver?.disconnect())
 </script>
 
 <template>
-  <main class="overflow-hidden bg-white text-stone-900">
+  <main class="overflow-hidden bg-palette-perola text-[#292521]">
     <Navbar />
 
-    <section class="relative flex min-h-[720px] items-center overflow-hidden bg-stone-900 sm:min-h-[760px] lg:min-h-[800px]">
+    <section class="relative flex min-h-[720px] items-center overflow-hidden bg-palette-azul-golfinho sm:min-h-[760px] lg:min-h-[800px]">
       <video
         :src="heroVideo"
         class="absolute inset-0 h-full w-full object-cover"
@@ -165,25 +186,25 @@ onUnmounted(() => statsObserver?.disconnect())
           <p class="mt-5 max-w-lg text-sm leading-6 text-white/80 sm:text-base">Nikmati liburan yang terasa seperti di rumah, dengan villa pilihan dan pengalaman menginap yang tak terlupakan.</p>
         </div>
 
-        <form class="mt-10 grid max-w-4xl gap-2 rounded-2xl bg-white/20 p-2 backdrop-blur-xl sm:grid-cols-2 lg:grid-cols-[1fr_1fr_0.8fr_auto]" @submit.prevent="$router.push(searchLink)">
-          <label class="flex min-h-14 items-center gap-3 rounded-xl bg-white px-4 text-stone-800">
+        <form class="mt-10 grid max-w-4xl gap-2 rounded-2xl bg-palette-perola/20 p-2 backdrop-blur-xl sm:grid-cols-2 lg:grid-cols-[1fr_1fr_0.8fr_auto]" @submit.prevent="$router.push(searchLink)">
+          <label class="flex min-h-14 items-center gap-3 rounded-xl bg-palette-perola px-4 text-[#403a33]">
             <CalendarDays :size="18" class="shrink-0 text-[#a02f27]" />
             <span class="min-w-0 flex-1">
-              <span class="block text-[10px] font-semibold uppercase tracking-wide text-stone-400">Check-in</span>
+              <span class="block text-[10px] font-semibold uppercase tracking-wide text-[#788990]">Check-in</span>
               <input v-model="checkIn" type="date" aria-label="Tanggal check-in" class="mt-0.5 w-full bg-transparent text-sm outline-none" />
             </span>
           </label>
-          <label class="flex min-h-14 items-center gap-3 rounded-xl bg-white px-4 text-stone-800">
+          <label class="flex min-h-14 items-center gap-3 rounded-xl bg-palette-perola px-4 text-[#403a33]">
             <CalendarDays :size="18" class="shrink-0 text-[#a02f27]" />
             <span class="min-w-0 flex-1">
-              <span class="block text-[10px] font-semibold uppercase tracking-wide text-stone-400">Check-out</span>
+              <span class="block text-[10px] font-semibold uppercase tracking-wide text-[#788990]">Check-out</span>
               <input v-model="checkOut" type="date" aria-label="Tanggal check-out" class="mt-0.5 w-full bg-transparent text-sm outline-none" />
             </span>
           </label>
-          <label class="flex min-h-14 items-center gap-3 rounded-xl bg-white px-4 text-stone-800">
+          <label class="flex min-h-14 items-center gap-3 rounded-xl bg-palette-perola px-4 text-[#403a33]">
             <Users :size="18" class="shrink-0 text-[#a02f27]" />
             <span class="min-w-0 flex-1">
-              <span class="block text-[10px] font-semibold uppercase tracking-wide text-stone-400">Tamu</span>
+              <span class="block text-[10px] font-semibold uppercase tracking-wide text-[#788990]">Tamu</span>
               <select v-model.number="guestCount" class="mt-0.5 w-full bg-transparent text-sm outline-none">
                 <option v-for="count in 40" :key="count" :value="count">{{ count }} Tamu</option>
               </select>
@@ -217,7 +238,7 @@ onUnmounted(() => statsObserver?.disconnect())
         <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#bd725e]">Liburan dimulai dari sini</p>
         <h2 class="mt-3 max-w-md font-serif text-4xl font-semibold leading-tight text-[#a02f27] sm:text-5xl">Reserve Your<br class="hidden sm:block" /> Ideal Holiday</h2>
         <h3 class="mt-5 text-base font-semibold text-[#b44f41]">Mari Kita mengenal lebih lanjut!</h3>
-        <p class="mt-3 max-w-md text-sm leading-6 text-stone-500">Kami mengkhususkan diri dalam menyediakan penyewaan villa yang luar biasa, memberikan tingkat kenyamanan, kemewahan, dan kemudahan yang tak tertandingi untuk liburan impian Anda.</p>
+        <p class="mt-3 max-w-md text-sm leading-6 text-[#788990]">Kami mengkhususkan diri dalam menyediakan penyewaan villa yang luar biasa, memberikan tingkat kenyamanan, kemewahan, dan kemudahan yang tak tertandingi untuk liburan impian Anda.</p>
         <div class="mt-7 grid max-w-sm grid-cols-3 gap-3">
           <div v-for="stat in stats" :key="`about-${stat.label}`">
             <p class="font-serif text-3xl font-semibold text-[#a02f27]"><span :data-count="stat.value" :data-stat-label="stat.label" :data-decimals="stat.decimal ? 'true' : 'false'">{{ stat.decimal ? '0.0' : '0' }}</span>{{ stat.suffix }}</p>
@@ -228,13 +249,13 @@ onUnmounted(() => statsObserver?.disconnect())
           Explore More <ArrowRight :size="16" />
         </RouterLink>
       </div>
-      <div class="relative min-h-[330px] overflow-hidden rounded-2xl bg-stone-100 sm:min-h-[430px]" v-animateonscroll="{ enterClass: 'home-reveal' }">
+      <div class="relative min-h-[330px] overflow-hidden rounded-2xl bg-palette-bege-rose sm:min-h-[430px]" v-animateonscroll="{ enterClass: 'home-reveal' }">
         <img src="https://res.cloudinary.com/ca5nmjgf/image/upload/v1794645822/image5_sherly.png" alt="Kolam renang di villa tropis" loading="lazy" class="absolute inset-0 h-full w-full object-cover" />
-        <a href="https://wa.me/6285717142593" target="_blank" rel="noreferrer" class="absolute right-4 top-4 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-stone-800 shadow-md transition hover:bg-[#a02f27] hover:text-white">Contact Us</a>
-        <div class="absolute bottom-5 left-5 max-w-57.5 rounded-xl bg-white/95 p-4 shadow-lg backdrop-blur">
+        <a href="https://wa.me/6285717142593" target="_blank" rel="noreferrer" class="absolute right-4 top-4 rounded-full bg-palette-perola px-5 py-2.5 text-xs font-semibold text-[#403a33] shadow-md transition hover:bg-[#a02f27] hover:text-white">Contact Us</a>
+        <div class="absolute bottom-5 left-5 max-w-57.5 rounded-xl bg-palette-perola/95 p-4 shadow-lg backdrop-blur">
           <div class="flex gap-0.5 text-amber-400"><Star v-for="n in 5" :key="n" :size="13" fill="currentColor" /></div>
-          <p class="mt-2 text-xs leading-5 text-stone-600">“Villanya sangat terawat, dan pelayanannya membuat pengalaman menginap kami jadi semakin nyaman!”</p>
-          <p class="mt-2 text-[10px] font-semibold text-stone-800">— Tamu Villa Goods</p>
+          <p class="mt-2 text-xs leading-5 text-[#62594f]">“Villanya sangat terawat, dan pelayanannya membuat pengalaman menginap kami jadi semakin nyaman!”</p>
+          <p class="mt-2 text-[10px] font-semibold text-[#403a33]">— Tamu Villa Goods</p>
         </div>
       </div>
     </section>
@@ -252,24 +273,24 @@ onUnmounted(() => statsObserver?.disconnect())
           v-for="(villa, index) in villas.slice(6, 10)"
           :key="index"
           :to="`/villa/${villa.id}`"
-          class="group overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+          class="group overflow-hidden rounded-xl border border-palette-bege-rose bg-palette-perola shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
           v-animateonscroll="{ enterClass: 'home-reveal' }"
         >
-          <div class="relative h-56 overflow-hidden bg-stone-100 sm:h-64">
+          <div class="relative h-56 overflow-hidden bg-palette-bege-rose sm:h-64">
             <img :src="villa.images[0]" :alt="villa.name" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-            <span class="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-stone-800"><Star :size="13" fill="currentColor" class="text-amber-400" />{{ Number(villa.averageRating ?? 5).toFixed(1) }}</span>
+            <span class="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-palette-perola/95 px-2.5 py-1 text-xs font-semibold text-[#403a33]"><Star :size="13" fill="currentColor" class="text-amber-400" />{{ Number(villa.averageRating ?? 5).toFixed(1) }}</span>
           </div>
           <div class="p-4 sm:p-5">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <h3 class="font-serif text-xl font-semibold text-stone-900">{{ villa.name }}</h3>
-                <p class="mt-1 flex items-center gap-1 text-xs text-stone-500"><MapPin :size="13" />{{ villa.location !== null ? villa.location : "Bogor, West Java" }}</p>
+                <h3 class="font-serif text-xl font-semibold text-[#292521]">{{ villa.name }}</h3>
+                <p class="mt-1 flex items-center gap-1 text-xs text-[#788990]"><MapPin :size="13" />{{ villa.location !== null ? villa.location : "Bogor, West Java" }}</p>
               </div>
               <ArrowRight :size="18" class="mt-1 shrink-0 text-[#a02f27] transition group-hover:translate-x-1" />
             </div>
-            <div class="mt-4 border-t border-stone-100 pt-3">
-              <p class="text-xs text-stone-400">{{ villa.bedrooms }} Bedrooms · {{ villa.guests }} Guest</p>
-              <p class="mt-1 font-semibold text-stone-900">Rp {{ villa.prices[0].price.toLocaleString("id-ID") }} <span class="text-xs font-normal text-stone-400">/ malam</span></p>
+            <div class="mt-4 border-t border-palette-bege-rose pt-3">
+              <p class="text-xs text-[#788990]">{{ villa.bedrooms }} Bedrooms · {{ villa.guests }} Guest</p>
+              <p class="mt-1 font-semibold text-[#292521]">Rp {{ villa.prices[0].price.toLocaleString("id-ID") }} <span class="text-xs font-normal text-[#788990]">/ malam</span></p>
             </div>
           </div>
         </RouterLink>
@@ -280,10 +301,10 @@ onUnmounted(() => statsObserver?.disconnect())
       <div class="mx-auto max-w-6xl">
         <div class="text-center" v-animateonscroll="{ enterClass: 'home-reveal' }">
           <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#bd725e]">Mudah dan nyaman</p>
-          <h2 class="mt-2 font-serif text-3xl font-semibold text-stone-900 sm:text-4xl">Pesan Villa dalam 3 Langkah</h2>
+          <h2 class="mt-2 font-serif text-3xl font-semibold text-[#292521] sm:text-4xl">Pesan Villa dalam 3 Langkah</h2>
         </div>
         <div class="relative mt-12 grid gap-8 md:grid-cols-3 md:gap-5">
-          <div class="absolute left-[17%] right-[17%] top-8 hidden h-px bg-emerald-200 md:block" />
+          <div class="absolute left-[17%] right-[17%] top-8 hidden h-px bg-palette-verde-claro/30 md:block" />
           <article v-for="(step, index) in [
             { title: 'Pilih Villa', description: 'Cari villa impian dan pilih yang sesuai kebutuhan Anda.', icon: House },
             { title: 'Konfirmasi & Bayar', description: 'Kami akan membantu proses pemesanan dan metode pembayaran.', icon: Check },
@@ -293,8 +314,8 @@ onUnmounted(() => statsObserver?.disconnect())
               <component :is="step.icon" :size="23" />
             </span>
             <p class="mt-4 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-600">0{{ index + 1 }}</p>
-            <h3 class="mt-1 font-serif text-xl font-semibold text-stone-900">{{ step.title }}</h3>
-            <p class="mx-auto mt-2 max-w-xs text-sm leading-6 text-stone-500">{{ step.description }}</p>
+            <h3 class="mt-1 font-serif text-xl font-semibold text-[#292521]">{{ step.title }}</h3>
+            <p class="mx-auto mt-2 max-w-xs text-sm leading-6 text-[#788990]">{{ step.description }}</p>
           </article>
         </div>
       </div>
@@ -303,7 +324,7 @@ onUnmounted(() => statsObserver?.disconnect())
     <section id="testimonials" class="mx-auto max-w-7xl scroll-mt-24 px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
       <div class="text-center" v-animateonscroll="{ enterClass: 'home-reveal' }">
         <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#bd725e]">Cerita dari para tamu</p>
-        <h2 class="mt-2 font-serif text-3xl font-semibold text-stone-900 sm:text-4xl">Apa Kata Tamu Kami</h2>
+        <h2 class="mt-2 font-serif text-3xl font-semibold text-[#292521] sm:text-4xl">Apa Kata Tamu Kami</h2>
       </div>
       <div class="mt-10 grid gap-4 md:grid-cols-2">
         <article class="flex min-h-[270px] flex-col justify-between rounded-2xl bg-[#982f27] p-7 text-white sm:p-9" v-animateonscroll="{ enterClass: 'home-reveal' }">
@@ -312,7 +333,7 @@ onUnmounted(() => statsObserver?.disconnect())
             <blockquote class="mt-5 font-serif text-2xl font-semibold leading-relaxed sm:text-3xl">“Tempatnya enak banget banyak space buat seru-seruan. Staff ramah dan responsif. Pasti balik lagi!”</blockquote>
           </div>
           <div class="mt-6 flex items-center gap-3">
-            <span aria-hidden="true" class="grid h-10 w-10 place-items-center rounded-full bg-white/20 text-xs font-semibold">BS</span>
+            <span aria-hidden="true" class="grid h-10 w-10 place-items-center rounded-full bg-palette-perola/20 text-xs font-semibold">BS</span>
             <div><p class="text-sm font-semibold">Budi Santoso</p><p class="text-xs text-white/65">Tamu Villa Goods</p></div>
           </div>
         </article>
@@ -320,14 +341,14 @@ onUnmounted(() => statsObserver?.disconnect())
           <article v-for="review in [
             { name: 'Sari Melati', avatar: 'SM', location: 'Jakarta, Indonesia', quote: 'Villa-nya bersih, pemandangannya luar biasa. Anak-anak senang banget main di kolam renang. Recommended banget untuk keluarga!' },
             { name: 'Aldi Pratama', avatar: 'AP', location: 'Bandung, Indonesia', quote: 'Perfect buat gathering kantor. Tempatnya luas, fasilitasnya lengkap, harga sangat terjangkau.' },
-          ]" :key="review.name" class="flex flex-col justify-between rounded-2xl border border-stone-200 p-6 sm:p-7" v-animateonscroll="{ enterClass: 'home-reveal' }">
+          ]" :key="review.name" class="flex flex-col justify-between rounded-2xl border border-palette-bege-rose p-6 sm:p-7" v-animateonscroll="{ enterClass: 'home-reveal' }">
             <div>
               <div class="flex gap-1 text-amber-400"><Star v-for="n in 5" :key="n" :size="13" fill="currentColor" /></div>
-              <p class="mt-3 text-sm leading-6 text-stone-600">“{{ review.quote }}”</p>
+              <p class="mt-3 text-sm leading-6 text-[#62594f]">“{{ review.quote }}”</p>
             </div>
             <div class="mt-5 flex items-center gap-3">
-              <span aria-hidden="true" class="grid h-9 w-9 place-items-center rounded-full bg-stone-100 text-xs font-semibold text-stone-600">{{ review.avatar }}</span>
-              <div><p class="text-sm font-semibold text-stone-800">{{ review.name }}</p><p class="text-xs text-stone-400">{{ review.location }}</p></div>
+              <span aria-hidden="true" class="grid h-9 w-9 place-items-center rounded-full bg-palette-bege-rose text-xs font-semibold text-[#62594f]">{{ review.avatar }}</span>
+              <div><p class="text-sm font-semibold text-[#403a33]">{{ review.name }}</p><p class="text-xs text-[#788990]">{{ review.location }}</p></div>
             </div>
           </article>
         </div>
@@ -338,19 +359,19 @@ onUnmounted(() => statsObserver?.disconnect())
       <div class="mx-auto max-w-7xl">
         <div class="text-center" v-animateonscroll="{ enterClass: 'home-reveal' }">
           <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#bd725e]">Kami siap membantu</p>
-          <h2 class="mt-2 font-serif text-3xl font-semibold text-stone-900 sm:text-4xl">Frequently Asked Questions</h2>
-          <p class="mt-3 text-sm text-stone-500">Semua yang perlu Anda ketahui tentang pemesanan villa di Villa Goods</p>
+          <h2 class="mt-2 font-serif text-3xl font-semibold text-[#292521] sm:text-4xl">Frequently Asked Questions</h2>
+          <p class="mt-3 text-sm text-[#788990]">Semua yang perlu Anda ketahui tentang pemesanan villa di Villa Goods</p>
         </div>
         <div class="mt-10 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-          <article v-for="(faq, index) in faqs" :key="faq.question + index" class="rounded-xl border border-stone-200 bg-white p-5" v-animateonscroll="{ enterClass: 'home-reveal' }">
+          <article v-for="(faq, index) in faqs" :key="faq.question + index" class="rounded-xl border border-palette-bege-rose bg-palette-perola p-5" v-animateonscroll="{ enterClass: 'home-reveal' }">
             <button type="button" class="flex w-full items-center justify-between gap-3 text-left" :aria-expanded="activeFaq === index" @click="activeFaq = activeFaq === index ? null : index">
-              <span class="text-sm font-semibold text-stone-900">{{ faq.question }}</span>
-              <ChevronDown :size="17" class="shrink-0 text-stone-500 transition-transform duration-300 ease-out" :class="activeFaq === index ? 'rotate-180' : ''" />
+              <span class="text-sm font-semibold text-[#292521]">{{ faq.question }}</span>
+              <ChevronDown :size="17" class="shrink-0 text-[#788990] transition-transform duration-300 ease-out" :class="activeFaq === index ? 'rotate-180' : ''" />
             </button>
             <p
-              class="overflow-hidden text-xs leading-5 text-stone-500 transition-[max-height,margin,padding,border-color] duration-300 ease-out"
+              class="overflow-hidden text-xs leading-5 text-[#788990] transition-[max-height,margin,padding,border-color] duration-300 ease-out"
               :class="activeFaq === index
-                ? 'mt-3 max-h-40 border-t border-stone-100 pt-3'
+                ? 'mt-3 max-h-40 border-t border-palette-bege-rose pt-3'
                 : 'mt-2 max-h-10 border-t border-transparent pt-0 line-clamp-2'"
             >
               {{ faq.answer }}
