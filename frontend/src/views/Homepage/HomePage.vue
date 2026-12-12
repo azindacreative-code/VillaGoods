@@ -172,7 +172,7 @@ onUnmounted(() => statsObserver?.disconnect())
             <span class="min-w-0 flex-1">
               <span class="block text-[10px] font-semibold uppercase tracking-wide text-stone-400">Tamu</span>
               <select v-model.number="guestCount" class="mt-0.5 w-full bg-transparent text-sm outline-none">
-                <option v-for="count in 12" :key="count" :value="count">{{ count }} Tamu</option>
+                <option v-for="count in 40" :key="count" :value="count">{{ count }} Tamu</option>
               </select>
             </span>
           </label>
@@ -346,7 +346,7 @@ onUnmounted(() => statsObserver?.disconnect())
           </article>
         </div>
         <div class="mt-8 text-center">
-          <a href="https://wa.me/6281200000000" class="inline-flex items-center gap-2 rounded-full bg-[#a02f27] px-6 py-3 text-xs font-semibold text-white transition hover:bg-[#81251f]">View All FAQs <ArrowRight :size="15" /></a>
+          <a href="https://wa.me/6285717142593" class="inline-flex items-center gap-2 rounded-full bg-[#a02f27] px-6 py-3 text-xs font-semibold text-white transition hover:bg-[#81251f]">Ask FAQs <ArrowRight :size="15" /></a>
         </div>
       </div>
     </section>

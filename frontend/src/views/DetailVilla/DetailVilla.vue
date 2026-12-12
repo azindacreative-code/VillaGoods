@@ -36,6 +36,7 @@ import {
   rateForDate,
   totalFromBreakdown,
 } from "../../service/pricing";
+import { resolveFacility } from "../../service/facilities";
 
 const route = useRoute();
 const router = useRouter();
@@ -52,6 +53,13 @@ const visibleMonth = ref(monthStart(new Date()));
 const activeImageIndex = ref<number | null>(null);
 // Fokus maksimal 10 foto; grid hero tetap menggunakan lima foto pertama.
 const focusImages = computed(() => villa.value?.images.slice(0, 10) ?? []);
+// Ubah ke false jika ingin menampilkan nama fasilitas persis seperti di database.
+const useNormalizedFacilityLabel = true;
+const resolvedFacilities = computed(() =>
+  (villa.value?.facilities ?? []).map((facility) =>
+    resolveFacility(facility, { useNormalizedLabel: useNormalizedFacilityLabel }),
+  ),
+);
 const currentTime = ref(Date.now());
 let clockTimer: ReturnType<typeof setInterval> | undefined;
 let loadSequence = 0;
@@ -813,18 +821,19 @@ watch(
               </p>
               <ul class="mt-5 flex flex-wrap gap-x-6 gap-y-4">
                 <li
-                  v-for="facility in villa.facilities"
-                  :key="facility"
+                  v-for="(item, index) in resolvedFacilities"
+                  :key="`${item.raw}-${index}`"
                   class="inline-flex items-center gap-2 text-sm text-stone-700"
                 >
-                  <span
-                    class="h-2 w-2 rounded-full bg-stone-400"
+                  <component
+                    :is="item.icon"
+                    class="h-4 w-4 shrink-0 text-stone-500"
                     aria-hidden="true"
                   />
-                  {{ facility }}
+                  <span>{{ item.label }}</span>
                 </li>
                 <li
-                  v-if="!villa.facilities.length"
+                  v-if="!resolvedFacilities.length"
                   class="text-sm text-stone-500"
                 >
                   Informasi fasilitas belum tersedia.
