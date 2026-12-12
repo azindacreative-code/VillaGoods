@@ -71,9 +71,53 @@ watch(
   { immediate: true },
 )
 
+const countriesByCodeLength = [...countries].sort((a, b) => b.code.length - a.code.length)
+
+function sanitizePhoneNumber(rawValue: string): string {
+  const trimmed = rawValue.trim()
+  const hasIntlPrefix = trimmed.startsWith('+') || trimmed.startsWith('00')
+  let digits = trimmed.replace(/\D/g, '')
+
+  if (hasIntlPrefix) {
+    if (trimmed.startsWith('00')) {
+      digits = digits.replace(/^00+/, '')
+    }
+    const matchedCountry = countriesByCodeLength.find((country) =>
+      digits.startsWith(country.code.slice(1)),
+    )
+    if (matchedCountry) {
+      selectedCountry.value = matchedCountry
+      digits = digits.slice(matchedCountry.code.length - 1)
+    }
+  } else {
+    const selectedCodeDigits = selectedCountry.value.code.slice(1)
+    const shouldStripSelectedCode =
+      digits.startsWith(selectedCodeDigits) &&
+      (selectedCodeDigits === '62' || digits.length > 9)
+
+    if (shouldStripSelectedCode) {
+      digits = digits.slice(selectedCodeDigits.length)
+    }
+  }
+
+  return digits.replace(/^0+/, '').slice(0, 15)
+}
+
+function handlePhoneInput(event: Event) {
+  const target = event.target as HTMLInputElement
+  const sanitized = sanitizePhoneNumber(target.value)
+  phoneNumber.value = sanitized
+  if (target.value !== sanitized) {
+    target.value = sanitized
+  }
+}
+
 function selectCountry(country: Country) {
   selectedCountry.value = country
   isCountryMenuOpen.value = false
+  if (phoneNumber.value) {
+    phoneNumber.value = sanitizePhoneNumber(phoneNumber.value)
+  }
 }
 
 function closeCountryMenu(event: MouseEvent) {
@@ -97,9 +141,16 @@ onUnmounted(() => {
 })
 
 async function submitMessage() {
-  isSubmitting.value = true
   formError.value = ''
   formSuccess.value = ''
+  phoneNumber.value = sanitizePhoneNumber(phoneNumber.value)
+
+  if (!/^\d{6,15}$/.test(phoneNumber.value)) {
+    formError.value = 'Nomor telepon harus berupa 6–15 digit angka tanpa awalan 0 atau kode negara.'
+    return
+  }
+
+  isSubmitting.value = true
 
   try {
     const response = await fetch(`https://formsubmit.co/ajax/${EmailFormSubmit}`, {
@@ -289,13 +340,17 @@ async function submitMessage() {
             </div>
             <input
               id="contact-phone"
-              v-model="phoneNumber"
+              :value="phoneNumber"
               type="tel"
+              inputmode="numeric"
+              pattern="[0-9]{6,15}"
+              maxlength="20"
               name="phone"
               autocomplete="tel-national"
               required
-              placeholder="Enter Phone Number"
+              placeholder="81234567890"
               class="h-11 min-w-0 rounded-lg border border-stone-300 px-4 text-sm outline-none transition placeholder:text-stone-400 focus:border-[#a02f27] focus:ring-2 focus:ring-[#a02f27]/10"
+              @input="handlePhoneInput"
             />
           </div>
 

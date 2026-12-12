@@ -540,17 +540,17 @@ watch(
                 </div>
               </div>
 
-              <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-stone-100 pt-4 text-xs text-stone-600 sm:text-sm">
-                <span class="inline-flex items-center gap-2"><UsersRound :size="16" /> {{ villa.guests }} guests</span>
-                <span class="inline-flex items-center gap-2"><BedDouble :size="16" /> {{ villa.bedrooms }} bedrooms</span>
-                <span class="inline-flex items-center gap-2"><Bath :size="16" /> {{ villa.bathrooms }} baths</span>
-                <span class="inline-flex items-center gap-2">
-                  <Clock3 :size="16" />
-                  09:00 – 23:00
-                  <span class="font-semibold" :class="isOpen ? 'text-emerald-700' : 'text-red-700'">{{ isOpen ? 'Open' : 'Closed' }}</span>
-                </span>
-              </div>
             </section>
+            <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 border border-stone-200 pt-5 pb-5 text-xs text-stone-600 sm:text-sm p-5 rounded-2xl">
+              <span class="inline-flex items-center gap-2"><UsersRound :size="16" /> {{ villa.guests }} guests</span>
+              <span class="inline-flex items-center gap-2"><BedDouble :size="16" /> {{ villa.bedrooms }} bedrooms</span>
+              <span class="inline-flex items-center gap-2"><Bath :size="16" /> {{ villa.bathrooms }} baths</span>
+              <span class="inline-flex items-center gap-2">
+                <Clock3 :size="16" />
+                09:00 – 23:00
+                <span class="font-semibold" :class="isOpen ? 'text-emerald-700' : 'text-red-700'">{{ isOpen ? 'Open' : 'Closed' }}</span>
+              </span>
+            </div>
 
             <section id="availability" class="scroll-mt-24 rounded-2xl border border-stone-200 p-4 sm:p-6">
               <div class="flex flex-wrap items-center justify-between gap-3">
