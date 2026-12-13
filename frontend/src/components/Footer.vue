@@ -34,7 +34,7 @@ function openContactWithEmail() {
           <a href="https://www.instagram.com/villagoods" target="_blank" rel="noreferrer" aria-label="Instagram" class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 transition hover:border-[#a02f27] hover:bg-[#a02f27]/5">
             <img src="https://cdn.jsdelivr.net/npm/simple-icons@v14/icons/instagram.svg" alt="" width="15" height="15" loading="lazy" class="opacity-70" />
           </a>
-          <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook" class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 transition hover:border-[#a02f27] hover:bg-[#a02f27]/5">
+          <a href="https://www.facebook.com/share/1JT9cFXugt" target="_blank" rel="noreferrer" aria-label="Facebook" class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 transition hover:border-[#a02f27] hover:bg-[#a02f27]/5">
             <img src="https://cdn.jsdelivr.net/npm/simple-icons@v14/icons/facebook.svg" alt="" width="15" height="15" loading="lazy" class="opacity-70" />
           </a>
           <a href="" target="_blank" rel="noreferrer" aria-label="Tiktok" class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 transition hover:border-[#a02f27] hover:bg-[#a02f27]/5">
