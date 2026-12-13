@@ -192,10 +192,10 @@ async function submitMessage() {
   <main class="bg-palette-perola text-[#292521]">
     <Navbar solid />
 
-    <section class="contact-heading-section bg-[#f1f1f1] px-5 pb-16 pt-32 sm:px-8 sm:pb-20 sm:pt-36">
+    <section class="bg-[#f1f1f1] px-5 pb-16 pt-32 sm:px-8 sm:pb-20 sm:pt-36">
       <div class="mx-auto max-w-7xl">
         <p class="text-[11px] font-semibold text-[#a02f27]">Your Villa, Managed Properly.</p>
-        <h1 class="contact-hero-title mt-2 font-serif text-4xl font-semibold leading-tight text-black sm:text-5xl">Hubungi Tim Kami</h1>
+        <h1 class="mt-2 font-serif text-4xl font-semibold leading-tight text-black sm:text-5xl">Hubungi Tim Kami</h1>
         <p class="mt-3 max-w-lg text-sm leading-6 text-[#788990] sm:text-base">
           Kami bantu Anda memilih villa yang pas, mengatur transportasi, hingga menyiapkan kedatangan Anda.
         </p>
@@ -227,7 +227,7 @@ async function submitMessage() {
           rel="noreferrer"
           class="mt-5 flex max-w-md items-center gap-3 rounded-lg bg-[#20c65a] px-4 py-3 text-white transition hover:bg-[#16ad4c]"
         >
-          <span class="contact-whatsapp-icon grid h-10 w-10 place-items-center rounded-xl bg-palette-perola/25"><MessageCircle :size="23" /></span>
+          <span class="grid h-10 w-10 place-items-center rounded-xl bg-palette-perola/25"><MessageCircle :size="23" /></span>
           <span>
             <span class="block text-xs font-medium">WhatsApp</span>
             <span class="block text-sm font-semibold">+62 857 171 425 93</span>
@@ -255,13 +255,13 @@ async function submitMessage() {
           <h3 class="text-sm font-semibold text-[#a02f27]">We Have Social Media</h3>
           <div class="mt-4 flex items-center gap-3">
             <a href="https://www.facebook.com/share/1JT9cFXugt" target="_blank" rel="noreferrer" aria-label="Facebook" class="grid h-9 w-9 place-items-center rounded-lg border border-palette-bege-rose transition hover:border-[#a02f27]">
-              <img src="https://cdn.jsdelivr.net/npm/simple-icons@v14/icons/facebook.svg" alt="" width="15" height="15" loading="lazy" class="opacity-75 contact-social-icon" />
+              <img src="https://cdn.jsdelivr.net/npm/simple-icons@v14/icons/facebook.svg" alt="" width="15" height="15" loading="lazy" class="opacity-75" />
             </a>
             <a href="https://www.tiktok.com/@villapuncak_bogor" target="_blank" rel="noreferrer" aria-label="Tiktok" class="grid h-9 w-9 place-items-center rounded-lg border border-palette-bege-rose transition hover:border-[#a02f27]">
-              <img src="https://cdn.jsdelivr.net/npm/simple-icons@v14/icons/tiktok.svg" alt="" width="15" height="15" loading="lazy" class="opacity-75 contact-social-icon" />
+              <img src="https://cdn.jsdelivr.net/npm/simple-icons@v14/icons/tiktok.svg" alt="" width="15" height="15" loading="lazy" class="opacity-75" />
             </a>
             <a href="https://www.instagram.com/villagoods" target="_blank" rel="noreferrer" aria-label="Instagram" class="grid h-9 w-9 place-items-center rounded-lg border border-palette-bege-rose transition hover:border-[#a02f27]">
-              <img src="https://cdn.jsdelivr.net/npm/simple-icons@v14/icons/instagram.svg" alt="" width="15" height="15" loading="lazy" class="opacity-75 contact-social-icon" />
+              <img src="https://cdn.jsdelivr.net/npm/simple-icons@v14/icons/instagram.svg" alt="" width="15" height="15" loading="lazy" class="opacity-75" />
             </a>
           </div>
         </div>
