@@ -26,6 +26,16 @@ export const getMaintenanceNotificationById = async (id: string) => {
     })
 }
 
+export const deactivateExpiredMaintenanceNotifications = async (now: Date) => {
+    return await prisma.maintenanceNotification.updateMany({
+        where: {
+            isActive: true,
+            endDate: { lt: now }
+        },
+        data: { isActive: false }
+    })
+}
+
 export const getActiveMaintenanceNotifications = async (now: Date) => {
     return await prisma.maintenanceNotification.findMany({
         where: {

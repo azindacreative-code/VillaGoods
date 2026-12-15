@@ -25,11 +25,90 @@ useHead({
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { animate } from 'animejs'
-import { ArrowRight, CalendarDays, Check, ChevronDown, CircleCheck, House, MapPin, Star, Users } from '@lucide/vue'
+import { ArrowRight, Bell, CalendarDays, Check, ChevronDown, CircleCheck, House, MapPin, Star, Users, X } from '@lucide/vue'
 import Footer from '../../components/Footer.vue'
 import HolidayCta from '../../components/HolidayCta.vue'
 import Navbar from '../../components/Navbar.vue'
 import { getDashboardVillas, type Villa } from "../../service/AdminService/AdminDashboard.ts"
+import { getActiveMaintenanceNotifications, type MaintenanceNotification } from "../../service/maintenance.ts"
+import { renderMarkdown } from "../../service/markdown.ts"
+
+const maintenanceNotifications = ref<MaintenanceNotification[]>([])
+const dismissedNotificationIds = ref<string[]>([])
+
+const DISMISSED_STORAGE_KEY = 'villagoods:dismissed-maintenance-notifications'
+
+const loadDismissedNotifications = () => {
+  try {
+    const raw = localStorage.getItem(DISMISSED_STORAGE_KEY)
+    const parsed = raw ? JSON.parse(raw) : []
+    dismissedNotificationIds.value = Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === 'string')
+      : []
+  } catch {
+    dismissedNotificationIds.value = []
+  }
+}
+
+const persistDismissedNotifications = () => {
+  try {
+    localStorage.setItem(DISMISSED_STORAGE_KEY, JSON.stringify(dismissedNotificationIds.value))
+  } catch {
+    // localStorage bisa tidak tersedia (private mode); abaikan.
+  }
+}
+
+const dismissNotification = (id: string) => {
+  if (!dismissedNotificationIds.value.includes(id)) {
+    dismissedNotificationIds.value = [...dismissedNotificationIds.value, id]
+    persistDismissedNotifications()
+  }
+}
+
+const isNotificationCurrentlyActive = (notification: MaintenanceNotification) => {
+  if (!notification.isActive) return false
+
+  const now = Date.now()
+  const start = new Date(notification.startDate).getTime()
+  const end = new Date(notification.endDate).getTime()
+
+  if (Number.isNaN(start) || Number.isNaN(end)) return false
+
+  return start <= now && now <= end
+}
+
+// Hanya notifikasi yang aktif (isActive true) dan sedang dalam rentang tanggal yang ditampilkan.
+const visibleNotifications = computed(() =>
+  maintenanceNotifications.value.filter(
+    (notification) =>
+      isNotificationCurrentlyActive(notification)
+      && !dismissedNotificationIds.value.includes(notification.id),
+  ),
+)
+
+let maintenanceRefreshTimer: number | undefined
+
+const loadMaintenanceNotifications = async () => {
+  try {
+    const notifications = await getActiveMaintenanceNotifications()
+    maintenanceNotifications.value = notifications
+  } catch (error) {
+    console.error('Gagal memuat notifikasi maintenance.', error)
+  }
+}
+
+onMounted(() => {
+  loadDismissedNotifications()
+  void loadMaintenanceNotifications()
+  // Cek ulang berkala agar notifikasi yang mulai/berakhir otomatis diperbarui.
+  maintenanceRefreshTimer = window.setInterval(() => void loadMaintenanceNotifications(), 60_000)
+})
+
+onUnmounted(() => {
+  if (maintenanceRefreshTimer !== undefined) {
+    window.clearInterval(maintenanceRefreshTimer)
+  }
+})
 
 const villas = ref<Villa[]>([])
 const isLoadingVillas = ref(true)
@@ -140,6 +219,39 @@ onUnmounted(() => statsObserver?.disconnect())
 <template>
   <main class="homepage overflow-hidden bg-palette-perola text-[#292521]">
     <Navbar />
+    <div
+      v-if="visibleNotifications.length"
+      class="fixed inset-x-0 top-[72px] z-30 sm:top-[76px]"
+      role="status"
+      aria-live="polite"
+    >
+      <div class="mx-auto max-w-7xl px-4 sm:px-8 lg:px-10">
+        <div class="overflow-hidden rounded-b-2xl border border-t-0 border-[#81251f]/40 bg-[#a02f27]/95 text-white shadow-lg backdrop-blur-md">
+          <div
+            v-for="notification in visibleNotifications"
+            :key="notification.id"
+            class="flex items-start gap-3 px-4 py-2.5 sm:px-5"
+          >
+            <Bell :size="17" class="mt-0.5 shrink-0 text-[#f5b69a]" />
+            <div class="min-w-0 flex-1">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f5b69a]">{{ notification.title }}</p>
+              <div
+                class="maintenance-markdown mt-0.5 text-xs leading-5 text-white/95 sm:text-sm"
+                v-html="renderMarkdown(notification.message)"
+              />
+            </div>
+            <button
+              type="button"
+              class="grid h-7 w-7 shrink-0 place-items-center rounded-full text-white/80 transition hover:bg-white/15 hover:text-white"
+              aria-label="Tutup notifikasi maintenance"
+              @click="dismissNotification(notification.id)"
+            >
+              <X :size="15" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
     <section class="relative flex min-h-[720px] items-center overflow-hidden bg-palette-azul-golfinho sm:min-h-[760px] lg:min-h-[800px]">
       <video
         :src="heroVideo"
@@ -450,6 +562,51 @@ onUnmounted(() => statsObserver?.disconnect())
 
 .home-reveal {
   animation: home-fade-up 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.maintenance-markdown > :first-child { margin-top: 0; }
+.maintenance-markdown > :last-child { margin-bottom: 0; }
+.maintenance-markdown p { margin: 0.25rem 0; }
+.maintenance-markdown strong { font-weight: 700; color: #fff; }
+.maintenance-markdown em { font-style: italic; }
+.maintenance-markdown a {
+  color: #f5b69a;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 600;
+}
+.maintenance-markdown a:hover { color: #fff; }
+.maintenance-markdown ul,
+.maintenance-markdown ol {
+  margin: 0.25rem 0 0.25rem 1.1rem;
+  padding: 0;
+}
+.maintenance-markdown ul { list-style: disc; }
+.maintenance-markdown ol { list-style: decimal; }
+.maintenance-markdown li { margin: 0.1rem 0; }
+.maintenance-markdown code {
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.25rem;
+  background: rgb(255 255 255 / 18%);
+  font-size: 0.85em;
+}
+.maintenance-markdown pre {
+  margin: 0.4rem 0;
+  padding: 0.5rem 0.65rem;
+  overflow-x: auto;
+  border-radius: 0.4rem;
+  background: rgb(0 0 0 / 25%);
+}
+.maintenance-markdown pre code { padding: 0; background: transparent; }
+.maintenance-markdown blockquote {
+  margin: 0.35rem 0;
+  padding-left: 0.65rem;
+  border-left: 3px solid rgb(255 255 255 / 45%);
+  color: rgb(255 255 255 / 85%);
+}
+.maintenance-markdown hr {
+  margin: 0.5rem 0;
+  border-color: rgb(255 255 255 / 25%);
 }
 
 @keyframes home-fade-up {

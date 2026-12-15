@@ -1,6 +1,7 @@
 import { z } from "zod"
 import {
     createMaintenanceNotification,
+    deactivateExpiredMaintenanceNotifications,
     deleteMaintenanceNotification,
     getActiveMaintenanceNotifications,
     getMaintenanceNotificationById,
@@ -103,11 +104,18 @@ export const CreateMaintenanceNotificationService = async (body: unknown) => {
 }
 
 export const GetMaintenanceNotificationsService = async () => {
+    await deactivateExpiredMaintenanceNotifications(new Date())
+
     return await getMaintenanceNotifications()
 }
 
 export const GetActiveMaintenanceNotificationsService = async () => {
-    return await getActiveMaintenanceNotifications(new Date())
+    const now = new Date()
+
+    // Notifikasi yang sudah melewati endDate otomatis diubah isActive-nya menjadi false.
+    await deactivateExpiredMaintenanceNotifications(now)
+
+    return await getActiveMaintenanceNotifications(now)
 }
 
 export const UpdateMaintenanceNotificationService = async (idValue: unknown, body: unknown) => {
