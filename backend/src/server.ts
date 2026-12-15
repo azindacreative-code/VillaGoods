@@ -8,6 +8,7 @@ import VillaRouter from "./Villa/Controller/villa.controller.js"
 import VillaBlockedDatesRouter from "./VillaBlockedDates/Controller/villa.controller.js"
 import SpecialPriceRouter from "./spesialPrice/Controller/spesial-price.controller.js"
 import RattingVillaRouter from "./rattingVilla/Controller/ratting-villa.controller.js"
+import { MaintenanceDeveloperRouter, MaintenancePublicRouter } from "./maintenance/Controller/maintenance.controller.js"
 import { ReservationAdminRouter, ReservationPublicRouter } from "./Reservation/Controller/reservation.controller.js"
 import { cancelExpiredPendingReservations } from "./Reservation/Repository/reservation.repository.js"
 
@@ -33,6 +34,8 @@ app.use("/v1", ReservationPublicRouter)
 app.use("/v1", VillaBlockedDatesRouter)
 app.use("/v1", SpecialPriceRouter)
 app.use("/v1", RattingVillaRouter)
+app.use("/v1", MaintenancePublicRouter)
+app.use("/v1/developer", MaintenanceDeveloperRouter)
 app.use("/v1/admin", ReservationAdminRouter)
 app.get("/ping", (_req: Request, res:Response) => res.json("PONG"))
 

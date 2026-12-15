@@ -26,7 +26,14 @@ const allowedOrigins = new Set(
 )
 
 const method = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
-const allowedHeaders = ["Content-Type", "Authorization", "X-Guest-Key"]
+const allowedHeaders = [
+    "Content-Type",
+    "Authorization",
+    "X-Guest-Key",
+    "X-Api-Key",
+    "X-Developer-Api-Key",
+    "X-Developer-Secret"
+]
 
 export const isAllowedOrigin = (origin: string | undefined) =>
     Boolean(origin && allowedOrigins.has(origin))
