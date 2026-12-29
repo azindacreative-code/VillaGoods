@@ -30,7 +30,7 @@ const guestName = ref('')
 const guestEmail = ref('')
 const guestPhone = ref('')
 const notes = ref('')
-const paymentMethod = ref<PaymentMethod>('BANK_TRANSFER')
+const paymentMethod: PaymentMethod = 'BANK_TRANSFER'
 let loadSequence = 0
 
 const checkIn = computed(() => typeof route.params.checkIn === 'string' ? route.params.checkIn : '')
@@ -72,12 +72,7 @@ function formatCurrency(value: number) {
   return `Rp ${value.toLocaleString('id-ID')}`
 }
 
-const paymentMethodLabels: Record<PaymentMethod, string> = {
-  BANK_TRANSFER: 'Transfer bank',
-  QRIS: 'QRIS',
-  E_WALLET: 'E-wallet',
-  CASH: 'Bayar di tempat',
-}
+const paymentMethodLabel = 'Transfer bank'
 
 async function submitReservation() {
   if (!villa.value || !canSubmit.value || isSubmitting.value) return
@@ -101,7 +96,7 @@ async function submitReservation() {
       phoneNum: guestPhone.value.trim(),
       guestCount: guestCount.value,
       ...(notes.value.trim() ? { notes: notes.value.trim() } : {}),
-      paymentMethod: paymentMethod.value,
+      paymentMethod,
     })
 
     const message = [
@@ -124,7 +119,7 @@ async function submitReservation() {
       'Rincian harga per malam:',
       ...priceBreakdown.value.map((row) => `${row.label} (${row.count} malam x ${formatCurrency(row.price)}): ${formatCurrency(row.count * row.price)}`),
       `Estimasi total: ${formatCurrency(reservation.estimateTotal)}`,
-      `Metode pembayaran: ${paymentMethodLabels[paymentMethod.value]}`,
+      `Metode pembayaran: ${paymentMethodLabel}`,
       '',
       `Catatan: ${notes.value.trim() || '-'}`,
       '',
@@ -277,15 +272,10 @@ watch(
                   <span class="font-semibold text-[#a02f27]">{{ formatCurrency(totalPrice) }}</span>
                 </div>
               </div>
-              <label class="block text-sm font-medium text-[#51483f]">
+              <div class="block text-sm font-medium text-[#51483f]">
                 Metode pembayaran
-                <select v-model="paymentMethod" required class="mt-1.5 min-h-11 w-full rounded-lg border border-stone-300 bg-palette-perola px-3 outline-none transition focus:border-[#a02f27] focus:ring-2 focus:ring-[#a02f27]/15">
-                  <option value="BANK_TRANSFER">Transfer bank</option>
-                  <option value="QRIS">QRIS</option>
-                  <option value="E_WALLET">E-wallet</option>
-                  <option value="CASH">Bayar di tempat</option>
-                </select>
-              </label>
+                <p class="mt-1.5 flex min-h-11 items-center rounded-lg border border-stone-300 bg-stone-100 px-3 font-normal text-[#62594f]">Transfer bank</p>
+              </div>
             </section>
 
             <aside class="space-y-3 rounded-xl border border-[#e7c8c1] bg-[#fff9f7] p-4 text-sm leading-6 text-[#51483f]">
