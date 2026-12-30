@@ -152,15 +152,18 @@ const herroImage = {
 
     <section class="relative isolate flex min-h-130 items-center justify-center overflow-hidden bg-palette-azul-golfinho text-center text-white sm:min-h-[610px] lg:min-h-[680px]">
       <video
-        :src="herroImage.hero"
         class="absolute inset-0 z-0 h-full w-full object-cover object-center"
         autoplay
         muted
         loop
         playsinline
+        webkit-playsinline
         preload="auto"
         aria-label="Video latar suasana villa"
-      />
+        @canplay="($event.currentTarget as HTMLVideoElement).play().catch(() => {})"
+      >
+        <source :src="herroImage.hero" type="video/webm" />
+      </video>
       <div class="absolute inset-0 z-10 bg-black/35" />
       <div class="absolute inset-0 z-10 bg-gradient-to-b from-black/35 via-black/10 to-black/35" />
 

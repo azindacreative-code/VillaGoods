@@ -782,8 +782,8 @@ watch(
                 <Clock3 :size="16" />
                 09:00 – 23:00
                 <span
-                  class="font-semibold"
-                  :class="isOpen ? 'text-palette-verde-claro' : 'text-[#a02f27]'"
+                  class="font-semibold border border-0.5 p-1 px-2 rounded-xl"
+                  :class="isOpen ? 'text-green-600' : 'text-[#a02f27]'"
                   >{{ isOpen ? "Open" : "Closed" }}</span
                 >
               </span>

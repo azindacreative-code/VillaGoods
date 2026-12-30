@@ -254,16 +254,19 @@ onUnmounted(() => statsObserver?.disconnect())
     </div>
     <section class="relative flex min-h-[720px] items-center overflow-hidden bg-palette-azul-golfinho sm:min-h-[760px] lg:min-h-[800px]">
       <video
-        :src="heroVideo"
         class="absolute inset-0 h-full w-full object-cover"
         autoplay
         muted
         loop
         playsinline
-        preload="metadata"
+        webkit-playsinline
+        preload="auto"
         :poster="villaImages.rate"
         aria-label="Suasana villa tropis"
-      />
+        @canplay="($event.currentTarget as HTMLVideoElement).play().catch(() => {})"
+      >
+        <source :src="heroVideo" type="video/webm" />
+      </video>
       <div class="absolute inset-0 bg-gradient-to-r from-black/55 via-black/25 to-black/10" />
       <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/20" />
 
