@@ -125,7 +125,7 @@ onMounted(async () => {
   }
 })
 
-const heroVideo = 'https://res.cloudinary.com/ca5nmjgf/video/upload/v1796566379/vidio-herosection-home-page.mp4'
+const heroVideo = 'https://image.villagoods.online/heroVideo.webm'
 const villaImages = {
   villa1: new URL('../../assets/images/villa1.jpg', import.meta.url).href,
   villa2: new URL('../../assets/images/villa2.jpg', import.meta.url).href,
@@ -340,7 +340,7 @@ onUnmounted(() => statsObserver?.disconnect())
         </RouterLink>
       </div>
       <div class="relative min-h-[330px] overflow-hidden rounded-2xl bg-palette-bege-rose sm:min-h-[430px]" v-animateonscroll="{ enterClass: 'home-reveal' }">
-        <img src="https://res.cloudinary.com/ca5nmjgf/image/upload/v1794645822/image5_sherly.png" alt="Kolam renang di villa tropis" loading="lazy" class="absolute inset-0 h-full w-full object-cover" />
+        <img src="https://image.villagoods.online/VILLA_BUBU/IMG_6204.webp" alt="Kolam renang di villa tropis" loading="lazy" class="absolute inset-0 h-full w-full object-cover" />
         <a href="https://wa.me/6285717142593" target="_blank" rel="noreferrer" class="absolute right-4 top-4 rounded-full bg-palette-perola px-5 py-2.5 text-xs font-semibold text-[#403a33] shadow-md transition hover:bg-[#a02f27] hover:text-white">Contact Us</a>
         <div class="absolute bottom-5 left-5 max-w-57.5 rounded-xl bg-palette-perola/95 p-4 shadow-lg backdrop-blur">
           <div class="flex gap-0.5 text-amber-400"><Star v-for="n in 5" :key="n" :size="13" fill="currentColor" /></div>

@@ -140,7 +140,7 @@ onUnmounted(() => {
 })
 
 const herroImage = {
-  hero : "https://res.cloudinary.com/ca5nmjgf/video/upload/v1796566379/vidio-herosection-home-page.mp4",
+  hero : "https://image.villagoods.online/heroVideo.webm",
 }
 
 

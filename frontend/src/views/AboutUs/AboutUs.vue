@@ -73,7 +73,7 @@ onMounted(() => {
 
 onUnmounted(() => revealObserver?.disconnect())
 
-const herroImage = "https://res.cloudinary.com/ca5nmjgf/image/upload/v1796441272/IMG_6212.jpg"
+const herroImage = "https://image.villagoods.online/VILLA_BUBU/IMG_6212.webp"
 
 </script>
 
@@ -138,7 +138,7 @@ const herroImage = "https://res.cloudinary.com/ca5nmjgf/image/upload/v1796441272
         <figure data-about-reveal class="min-w-0">
           <div class="aspect-[1.2] overflow-hidden bg-palette-bege-rose">
             <img
-              src="https://res.cloudinary.com/ca5nmjgf/image/upload/v1796562752/IMG_6422.jpg"
+              src="https://image.villagoods.online/VILLA_STECU/IMG_6422.webp"
               alt="Suasana villa tropis yang nyaman untuk berkumpul"
               width="736"
               height="1308"
